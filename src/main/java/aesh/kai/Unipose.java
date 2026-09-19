@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -62,9 +62,9 @@ public class Unipose implements ModInitializer {
 				if(!isComposing || target == null) return;
 
 				if(
-						mouseButtonEvent.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT ||
-						mouseButtonEvent.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT ||
-						mouseButtonEvent.button() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
+						mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT ||
+						mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_LEFT ||
+						mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_MIDDLE) {
 					reset(); // keep literal string
 				}
 			});
@@ -74,18 +74,18 @@ public class Unipose implements ModInitializer {
 	}
 
 	private static boolean handleKeyEvent(KeyEvent keyEvent) {
-		if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == GLFW.GLFW_KEY_BACKSPACE)) {
+		if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
 			stopComposing();
 			return false;
 		}
 
 		// confirmation = enter
-		if(keyEvent.isConfirmation() || keyEvent.key() == GLFW.GLFW_KEY_SPACE) {
+		if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
 			if(target != null) commitHexValue();
 			return false;
 		}
 
-		if(keyEvent.key() == GLFW.GLFW_KEY_BACKSPACE) {
+		if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
 			if(target != null)
 				deleteChar();
 			return false;
@@ -191,7 +191,7 @@ public class Unipose implements ModInitializer {
 	}
 
 	private static boolean isTrigger(KeyEvent keyEvent) {
-		return keyEvent.key() == GLFW.GLFW_KEY_U
+		return keyEvent.key() == InputConstants.KEY_U
 				&& keyEvent.hasControlDown()
 				&& keyEvent.hasShiftDown();
 	}
