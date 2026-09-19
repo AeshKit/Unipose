@@ -79,6 +79,7 @@ public class Unipose implements ModInitializer {
 			return false;
 		}
 
+		// confirmation = enter
 		if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
 			if(target != null) commitHexValue();
 			return false;
