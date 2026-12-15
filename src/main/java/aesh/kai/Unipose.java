@@ -53,7 +53,7 @@ public class Unipose implements ModInitializer {
 				if(!isComposing || target == null) return true;
 
 				final int c = characterEvent.codepoint();
-				final boolean isHexDigit = String.valueOf(c).matches("(?i)[0-9a-f]");
+				final boolean isHexDigit = Character.digit(c, 16) != -1;
 
 				final int hexDigits = target.getCursorPosition() - startPos - 1;
 
@@ -213,29 +213,36 @@ public class Unipose implements ModInitializer {
 	private static final StringBuilder signBuffer = new StringBuilder();
 
 	private static void registerSign(Screen screen) {
-		ScreenKeyboardEvents.allowKeyPress(screen).register((s, key) -> {
+		ScreenKeyboardEvents.allowKeyPress(screen).register((s, keyEvent) -> {
 			if(!isSignComposing) {
-				if(!isTrigger(key)) return true;
+				if(!isTrigger(keyEvent)) return true;
 
 				resetSignState();
 				isSignComposing = true;
 				return false;
 			}
 
-			if(key.isEscape() || (key.hasControlDown() && key.key() == InputConstants.KEY_BACKSPACE)) {
+			if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
 				resetSignState();
 				return false;
 			}
 
-			if (key.isConfirmation() || key.key() == InputConstants.KEY_SPACE) {
+			if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
 				commitSignHex(s);
 				return false;
 			}
-			if (key.key() == InputConstants.KEY_BACKSPACE) {
+
+			if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
 				if(signBuffer.isEmpty()) resetSignState();
 				else signBuffer.setLength(signBuffer.length() - 1);
 				return false;
 			}
+
+			if(keyEvent.isRight()) {
+				resetSignState();
+				return false;
+			}
+
 			return false;
 		});
 
@@ -255,7 +262,7 @@ public class Unipose implements ModInitializer {
 			if(!isSignComposing) return true;
 			int c = ch.codepoint();
 
-			final boolean hex = String.valueOf(c).matches("(?i)[0-9a-f]");
+			final boolean hex = Character.digit(c, 16) != -1;
 			if(hex && signBuffer.length() < MAX_UNICODE_HEX_DIGITS)
 				signBuffer.append(Character.toLowerCase((char) c));
 			return false;
