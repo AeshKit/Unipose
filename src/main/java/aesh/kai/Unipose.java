@@ -9,6 +9,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -36,6 +37,11 @@ public class Unipose implements ModInitializer {
 		ScreenEvents.BEFORE_INIT.register(((_, screen, _, _) -> {
 			reset();
 
+			if(screen instanceof AbstractSignEditScreen) {
+				registerSign(screen);
+				return;
+			}
+
 			// Checks if a key should be allowed to be pressed.
 			// I.E. whether we want vanilla logic to dictate the key press
 			ScreenKeyboardEvents.allowKeyPress(screen).register((thisScreen, keyEvent) -> {
@@ -47,8 +53,7 @@ public class Unipose implements ModInitializer {
 				if(!isComposing || target == null) return true;
 
 				final int c = characterEvent.codepoint();
-				final boolean isHexDigit =
-						(c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+				final boolean isHexDigit = String.valueOf(c).matches("(?i)[0-9a-f]");
 
 				final int hexDigits = target.getCursorPosition() - startPos - 1;
 
@@ -200,6 +205,74 @@ public class Unipose implements ModInitializer {
 		isComposing = false;
 		target = null;
 		startPos = -1;
+	}
+
+	/* SIGN STUFFS */
+
+	private static boolean isSignComposing = false;
+	private static final StringBuilder signBuffer = new StringBuilder();
+
+	private static void registerSign(Screen screen) {
+		ScreenKeyboardEvents.allowKeyPress(screen).register((s, key) -> {
+			if(!isSignComposing) {
+				if(!isTrigger(key)) return true;
+
+				resetSignState();
+				isSignComposing = true;
+				return false;
+			}
+
+			if(key.isEscape() || (key.hasControlDown() && key.key() == InputConstants.KEY_BACKSPACE)) {
+				resetSignState();
+				return false;
+			}
+
+			if (key.isConfirmation() || key.key() == InputConstants.KEY_SPACE) {
+				commitSignHex(s);
+				return false;
+			}
+			if (key.key() == InputConstants.KEY_BACKSPACE) {
+				if(signBuffer.isEmpty()) resetSignState();
+				else signBuffer.setLength(signBuffer.length() - 1);
+				return false;
+			}
+			return false;
+		});
+
+		ScreenMouseEvents.beforeMouseClick(screen).register((s, mouseButtonEvent) -> {
+			if(!isSignComposing || target == null) return;
+
+			if(
+					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT ||
+					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_LEFT ||
+					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_MIDDLE) {
+				commitSignHexLiteral(s);
+				resetSignState();
+			}
+		});
+
+		ScreenKeyboardEvents.allowCharType(screen).register((_, ch) -> {
+			if(!isSignComposing) return true;
+			int c = ch.codepoint();
+
+			final boolean hex = String.valueOf(c).matches("(?i)[0-9a-f]");
+			if(hex && signBuffer.length() < MAX_UNICODE_HEX_DIGITS)
+				signBuffer.append(Character.toLowerCase((char) c));
+			return false;
+		});
+	}
+
+	private static void resetSignState() {
+		isSignComposing = false;
+		signBuffer.setLength(0);
+	}
+
+	private static void commitSignHex(Screen s) {
+
+	}
+
+	private static void commitSignHexLiteral(Screen s) {
+
 	}
 
 	public static Identifier id(String path) {
