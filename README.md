@@ -24,7 +24,7 @@ Anyways, some people actually find this useful since they can type characters th
 
 ![I want my B to look like в with u432](https://raw.githubusercontent.com/AeshKit/Unipose/gallery/b.png)
 
-Yes, this means that you can use Linux unicode composition in Minecraft on WindowsOS and MacOS, although this is ultimately useless in Windows as the numpad thing apparently works.
+Yes, this means that you can use Linux unicode composition in Minecraft on WindowsOS and MacOS, although this is ultimately useless in Windows as you can do the numpad trick to type in your own UTF code.
 
 I'll add more features, like a preview and config if this mod gets any traction. Should be simple to keep updated so I'll do my best with that.
 
