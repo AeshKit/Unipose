@@ -26,8 +26,6 @@ Anyways, some people actually find this useful since they can type characters th
 
 Yes, this means that you can use Linux unicode composition in Minecraft on WindowsOS and MacOS, although this is ultimately useless in Windows as you can do the numpad trick to type in your own UTF code.
 
-I'll add more features, like a preview and config if this mod gets any traction. Should be simple to keep updated so I'll do my best with that.
-
 ## Installation
 
 You can install this mod directly in your favorite launcher through [Modrinth](https://modrinth.com/mod/unipose), or grab the latest jar from [releases](https://github.com/AeshKit/Unipose/releases), and put it into your /mods/ folder.
