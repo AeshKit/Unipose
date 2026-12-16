@@ -26,6 +26,10 @@ Anyways, some people actually find this useful since they can type characters th
 
 Yes, this means that you can use Linux unicode composition in Minecraft on WindowsOS and MacOS, although this is ultimately useless in Windows as you can do the numpad trick to type in your own UTF code.
 
+## Usage
+
+In a text box or sign GUI, press `ctrl + shift + u` and you will see either an underlined u [ text box ], or a u with the code displayed above [ sign ]. Type in your hex code and confirm with space or enter to enter in the corresponding Unicode character. Many of the same shortcuts and quirks of Linux Unicode composition are present in this version for parity.
+
 ## Installation
 
 You can install this mod directly in your favorite launcher through [Modrinth](https://modrinth.com/mod/unipose), or grab the latest jar from [releases](https://github.com/AeshKit/Unipose/releases), and put it into your /mods/ folder.
