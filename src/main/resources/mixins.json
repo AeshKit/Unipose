@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "aesh.kai.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+  ],
+  "client": [
+    "SignAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

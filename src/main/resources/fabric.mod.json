@@ -7,6 +7,9 @@
 	"authors": [
 		"KaidenKraft"
 	],
+	"mixins": [
+		"mixins.json"
+	],
 	"contact": {
 		"homepage": "https://modrinth.com.mod/unipose",
 		"sources": "https://github.com/AeshKit/Unipose"
