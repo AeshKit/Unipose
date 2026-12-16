@@ -76,8 +76,6 @@ public class Unipose implements ModInitializer {
 				}
 			});
 		}));
-
-		LOGGER.info("Unipose [ Unicode Composition ] init");
 	}
 
 	private static boolean handleKeyEvent(KeyEvent keyEvent, Screen s) {
