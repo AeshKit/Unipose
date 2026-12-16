@@ -323,6 +323,23 @@ public class Unipose implements ModInitializer {
 			return true;
 		}
 
+		if(keyEvent.isCut()) {
+			Minecraft.getInstance().keyboardHandler.setClipboard(parseForSign(signBuffer.toString()));
+			setSignPreview(field, "");
+			resetSignState();
+			return false;
+		}
+
+		if(keyEvent.isCopy()) {
+			Minecraft.getInstance().keyboardHandler.setClipboard(parseForSign(signBuffer.toString()));
+			return false;
+		}
+
+		if(keyEvent.isPaste() || keyEvent.isSelectAll()) {
+			resetSignState();
+			return true;
+		}
+
 		return false;
 	}
 
