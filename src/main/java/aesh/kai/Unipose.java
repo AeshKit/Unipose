@@ -20,6 +20,7 @@ import net.minecraft.resources.Identifier;
 
 import net.minecraft.util.FormattedCharSequence;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.util.KeyframeTrack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -180,12 +181,11 @@ public class Unipose implements ModInitializer {
 	private static String parse(String hex) {
 		try {
 			final int codepoint = Integer.parseInt(hex, 16);
-			final boolean isLoneSurrogate = codepoint >= 0xD800 && codepoint <= 0xDFFF;
 
-			if(Character.isValidCodePoint(codepoint) && !isLoneSurrogate)
+			if(Character.isValidCodePoint(codepoint))
 				return new String(Character.toChars(codepoint));
 		} catch(NumberFormatException _) {}
-		return "";
+		return "�"; // U+FFFD, or REPLACEMENT CHARACTER
 	}
 
 	private static void deleteChar() {
@@ -253,7 +253,7 @@ public class Unipose implements ModInitializer {
 		}
 
 		if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
-			removeSignCharacter(s, field);
+			setSignPreview(s, field, "");
 			resetSignState();
 			return false;
 		}
@@ -264,8 +264,12 @@ public class Unipose implements ModInitializer {
 		}
 
 		if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
-			if(signBuffer.isEmpty()) resetSignState();
-			else signBuffer.setLength(signBuffer.length() - 1);
+			if(signBuffer.isEmpty()) {
+				setSignPreview(s, field, "");
+				resetSignState();
+				return false;
+			}
+			signBuffer.setLength(signBuffer.length() - 1);
 			setSignPreview(s, field, previewText());
 			return false;
 		}
@@ -275,19 +279,34 @@ public class Unipose implements ModInitializer {
 			return false;
 		}
 
+		if(isNavigationKey(keyEvent)) {
+			resetSignState();
+			return true;
+		}
+
 		return false;
 	}
 
 	private static void startSignComposing(TextFieldHelper field) {
 		resetSignState();
-		field.setCursorPos(field.getCursorPos(), false); // collapses selection.
-		// TODO: Replace selection with u instead of collapsing
 
 		signStart = field.getCursorPos();
 		field.insertText("u");
 		if(field.getCursorPos() == signStart) return; // Can't insert new character
 
 		isSignComposing = true;
+	}
+
+	private static boolean isNavigationKey(KeyEvent keyEvent) {
+		return switch(keyEvent.key()) {
+			case InputConstants.KEY_LEFT,
+					InputConstants.KEY_UP,
+					InputConstants.KEY_DOWN,
+					InputConstants.KEY_DELETE,
+					InputConstants.KEY_HOME,
+					InputConstants.KEY_END -> true;
+			default -> false;
+		};
 	}
 
 	private static void resetSignState() {
@@ -305,12 +324,8 @@ public class Unipose implements ModInitializer {
 	}
 
 	private static void commitSignHexLiteral(Screen s, TextFieldHelper field) {
-		removeSignCharacter(s, field);
-		signBuffer.toString().codePoints().forEach(cp -> s.charTyped(new CharacterEvent(cp)));
-	}
-
-	private static void removeSignCharacter(Screen s, TextFieldHelper field) {
-		field.removeFromCursor(1, TextFieldHelper.CursorStep.CHARACTER);
+		setSignPreview(s, field, "u" + signBuffer);
+		resetSignState();
 	}
 
 	private static String previewText() {
