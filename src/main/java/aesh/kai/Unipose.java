@@ -117,7 +117,8 @@ public class Unipose implements ModInitializer {
 		if(keyEvent.isCut()) {
 			if(target != null) {
 				String hex = target.getValue().substring(startPos + 1, target.getCursorPosition());
-				Minecraft.getInstance().keyboardHandler.setClipboard(parse(hex));
+				Minecraft.getInstance().keyboardHandler.setClipboard(parseForSign(hex));
+				// Not sign, but parseForSign is more inclusive to illegal values.
 			}
 			stopComposing();
 			return false;
@@ -126,7 +127,7 @@ public class Unipose implements ModInitializer {
 		if(keyEvent.isCopy()) {
 			if(target != null) {
 				String hex = target.getValue().substring(startPos + 1, target.getCursorPosition());
-				Minecraft.getInstance().keyboardHandler.setClipboard(parse(hex));
+				Minecraft.getInstance().keyboardHandler.setClipboard(parseForSign(hex));
 			}
 			return false;
 		}
@@ -188,7 +189,21 @@ public class Unipose implements ModInitializer {
 		reset();
 	}
 
+	private static boolean isValidHex(int c) {
+		return c > 0x1F && c != 0x7F && c != 0xA7;
+	}
+
 	private static String parse(String hex) {
+		try {
+			final int codepoint = Integer.parseInt(hex, 16);
+
+			if(Character.isValidCodePoint(codepoint) && isValidHex(codepoint))
+				return new String(Character.toChars(codepoint));
+		} catch(NumberFormatException _) {}
+		return "�"; // U+FFFD, or REPLACEMENT CHARACTER
+	}
+
+	private static String parseForSign(String hex) {
 		try {
 			final int codepoint = Integer.parseInt(hex, 16);
 
@@ -353,7 +368,7 @@ public class Unipose implements ModInitializer {
 	}
 
 	private static String previewText() {
-		return signBuffer.isEmpty() ? "u" : parse(signBuffer.toString());
+		return signBuffer.isEmpty() ? "u" : parseForSign(signBuffer.toString());
 	}
 
 	@SuppressWarnings("unused")
