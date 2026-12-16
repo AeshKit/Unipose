@@ -1,5 +1,6 @@
 package aesh.kai;
 
+import aesh.kai.mixin.SignAccessor;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -8,8 +9,10 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -214,8 +217,11 @@ public class Unipose implements ModInitializer {
 
 	private static void registerSign(Screen screen) {
 		ScreenKeyboardEvents.allowKeyPress(screen).register((s, keyEvent) -> {
+			TextFieldHelper field = ((SignAccessor) s).unipose$getSignField();
 			if(!isSignComposing) {
 				if(!isTrigger(keyEvent)) return true;
+
+				field.insertText("u");
 
 				resetSignState();
 				isSignComposing = true;
@@ -223,12 +229,13 @@ public class Unipose implements ModInitializer {
 			}
 
 			if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
+				field.removeCharsFromCursor(1);
 				resetSignState();
 				return false;
 			}
 
 			if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
-				commitSignHex(s);
+				resetSignState();
 				return false;
 			}
 
@@ -243,17 +250,20 @@ public class Unipose implements ModInitializer {
 				return false;
 			}
 
+			drawSignHexCharacter(s, field);
+
 			return false;
 		});
 
 		ScreenMouseEvents.beforeMouseClick(screen).register((s, mouseButtonEvent) -> {
-			if(!isSignComposing || target == null) return;
+			if(!isSignComposing) return;
 
+			TextFieldHelper field = ((SignAccessor) s).unipose$getSignField();
 			if(
 					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT ||
 					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_LEFT ||
 					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_MIDDLE) {
-				commitSignHexLiteral(s);
+				commitSignHexLiteral(s, field);
 				resetSignState();
 			}
 		});
@@ -262,8 +272,8 @@ public class Unipose implements ModInitializer {
 			if(!isSignComposing) return true;
 			int c = ch.codepoint();
 
-			final boolean hex = Character.digit(c, 16) != -1;
-			if(hex && signBuffer.length() < MAX_UNICODE_HEX_DIGITS)
+			final boolean isHex = Character.digit(c, 16) != -1;
+			if(isHex && signBuffer.length() < MAX_UNICODE_HEX_DIGITS)
 				signBuffer.append(Character.toLowerCase((char) c));
 			return false;
 		});
@@ -274,12 +284,14 @@ public class Unipose implements ModInitializer {
 		signBuffer.setLength(0);
 	}
 
-	private static void commitSignHex(Screen s) {
-
+	private static void drawSignHexCharacter(Screen s, TextFieldHelper field) {
+		field.removeCharsFromCursor(1);
+		parse(signBuffer.toString()).codePoints().forEach(cp -> s.charTyped(new CharacterEvent(cp)));
 	}
 
-	private static void commitSignHexLiteral(Screen s) {
-
+	private static void commitSignHexLiteral(Screen s, TextFieldHelper field) {
+		field.removeCharsFromCursor(1);
+		signBuffer.toString().codePoints().forEach(cp -> s.charTyped(new CharacterEvent(cp)));
 	}
 
 	public static Identifier id(String path) {
