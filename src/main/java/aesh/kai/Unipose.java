@@ -12,7 +12,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
-import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -20,7 +19,6 @@ import net.minecraft.resources.Identifier;
 
 import net.minecraft.util.FormattedCharSequence;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.util.KeyframeTrack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,9 +46,9 @@ public class Unipose implements ModInitializer {
 
 			// Checks if a key should be allowed to be pressed.
 			// I.E. whether we want vanilla logic to dictate the key press
-			ScreenKeyboardEvents.allowKeyPress(screen).register((thisScreen, keyEvent) -> {
-				if(!isComposing) return !isTrigger(keyEvent) || !startComposing(thisScreen);
-				return handleKeyEvent(keyEvent);
+			ScreenKeyboardEvents.allowKeyPress(screen).register((s, keyEvent) -> {
+				if(!isComposing) return !(isTrigger(keyEvent) && startComposing(s));
+				return handleKeyEvent(keyEvent, s);
 			});
 
 			ScreenKeyboardEvents.allowCharType(screen).register((_, characterEvent) -> {
@@ -81,7 +79,7 @@ public class Unipose implements ModInitializer {
 		LOGGER.info("Unipose [ Unicode Composition ] init");
 	}
 
-	private static boolean handleKeyEvent(KeyEvent keyEvent) {
+	private static boolean handleKeyEvent(KeyEvent keyEvent, Screen s) {
 		if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
 			stopComposing();
 			return false;
@@ -90,6 +88,12 @@ public class Unipose implements ModInitializer {
 		// confirmation = enter
 		if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
 			if(target != null) commitHexValue();
+			return false;
+		}
+
+		if(isTrigger(keyEvent)) {
+			if(target != null) commitHexValue();
+			startComposing(s);
 			return false;
 		}
 
@@ -102,6 +106,11 @@ public class Unipose implements ModInitializer {
 		if(keyEvent.isRight()) {
 			reset();
 			return false;
+		}
+
+		if(isNavigationKey(keyEvent)) {
+			reset();
+			return true;
 		}
 
 		if(keyEvent.isCut()) {
@@ -248,6 +257,12 @@ public class Unipose implements ModInitializer {
 
 		if(!isSignComposing) {
 			if(!isTrigger(keyEvent)) return true;
+			startSignComposing(field);
+			return false;
+		}
+
+		if(isTrigger(keyEvent)) {
+			resetSignState();
 			startSignComposing(field);
 			return false;
 		}
