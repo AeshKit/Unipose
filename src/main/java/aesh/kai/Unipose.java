@@ -57,7 +57,6 @@ public class Unipose implements ModInitializer {
 
 				final int c = characterEvent.codepoint();
 				final boolean isHexDigit = Character.digit(c, 16) != -1;
-
 				final int hexDigits = target.getCursorPosition() - startPos - 1;
 
 				if(isHexDigit && hexDigits < MAX_UNICODE_HEX_DIGITS)
@@ -214,69 +213,81 @@ public class Unipose implements ModInitializer {
 
 	private static boolean isSignComposing = false;
 	private static final StringBuilder signBuffer = new StringBuilder();
+	private static int signStart = -1;
 
 	private static void registerSign(Screen screen) {
-		ScreenKeyboardEvents.allowKeyPress(screen).register((s, keyEvent) -> {
-			TextFieldHelper field = ((SignAccessor) s).unipose$getSignField();
-			if(!isSignComposing) {
-				if(!isTrigger(keyEvent)) return true;
-
-				field.insertText("u");
-
-				resetSignState();
-				isSignComposing = true;
-				return false;
-			}
-
-			if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
-				field.removeCharsFromCursor(1);
-				resetSignState();
-				return false;
-			}
-
-			if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
-				resetSignState();
-				return false;
-			}
-
-			if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
-				if(signBuffer.isEmpty()) resetSignState();
-				else signBuffer.setLength(signBuffer.length() - 1);
-				return false;
-			}
-
-			if(keyEvent.isRight()) {
-				resetSignState();
-				return false;
-			}
-
-			drawSignHexCharacter(s, field);
-
-			return false;
-		});
+		ScreenKeyboardEvents.allowKeyPress(screen).register(Unipose::handleSignKeyEvent);
 
 		ScreenMouseEvents.beforeMouseClick(screen).register((s, mouseButtonEvent) -> {
 			if(!isSignComposing) return;
 
-			TextFieldHelper field = ((SignAccessor) s).unipose$getSignField();
 			if(
 					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT ||
 					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_LEFT ||
 					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_MIDDLE) {
-				commitSignHexLiteral(s, field);
+				commitSignHexLiteral(s, ((SignAccessor) s).aesh$getSignField());
 				resetSignState();
 			}
 		});
 
-		ScreenKeyboardEvents.allowCharType(screen).register((_, ch) -> {
+		ScreenKeyboardEvents.allowCharType(screen).register((s, characterEvent) -> {
 			if(!isSignComposing) return true;
-			int c = ch.codepoint();
 
-			final boolean isHex = Character.digit(c, 16) != -1;
-			if(isHex && signBuffer.length() < MAX_UNICODE_HEX_DIGITS)
-				signBuffer.append(Character.toLowerCase((char) c));
+			final boolean isHexDigit = Character.digit(characterEvent.codepoint(), 16) != -1;
+			if(isHexDigit && signBuffer.length() < MAX_UNICODE_HEX_DIGITS) signBuffer.append(Character.toString(Character.toLowerCase(characterEvent.codepoint())));
+			setSignPreview(s, ((SignAccessor) s).aesh$getSignField(), previewText());
+
+			LOGGER.info(signBuffer.toString());
+
 			return false;
 		});
+	}
+
+	private static boolean handleSignKeyEvent(Screen s, KeyEvent keyEvent) {
+		final TextFieldHelper field = ((SignAccessor) s).aesh$getSignField();
+
+		if(!isSignComposing) {
+			if(!isTrigger(keyEvent)) return true;
+			startSignComposing(field);
+			return false;
+		}
+
+		if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
+			removeSignCharacter(s, field);
+			resetSignState();
+			return false;
+		}
+
+		if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
+			resetSignState();
+			return false;
+		}
+
+		if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
+			if(signBuffer.isEmpty()) resetSignState();
+			else signBuffer.setLength(signBuffer.length() - 1);
+			setSignPreview(s, field, previewText());
+			return false;
+		}
+
+		if(keyEvent.isRight()) {
+			resetSignState();
+			return false;
+		}
+
+		return false;
+	}
+
+	private static void startSignComposing(TextFieldHelper field) {
+		resetSignState();
+		field.setCursorPos(field.getCursorPos(), false); // collapses selection.
+		// TODO: Replace selection with u instead of collapsing
+
+		signStart = field.getCursorPos();
+		field.insertText("u");
+		if(field.getCursorPos() == signStart) return; // Can't insert new character
+
+		isSignComposing = true;
 	}
 
 	private static void resetSignState() {
@@ -284,14 +295,26 @@ public class Unipose implements ModInitializer {
 		signBuffer.setLength(0);
 	}
 
-	private static void drawSignHexCharacter(Screen s, TextFieldHelper field) {
-		field.removeCharsFromCursor(1);
-		parse(signBuffer.toString()).codePoints().forEach(cp -> s.charTyped(new CharacterEvent(cp)));
+	private static void setSignPreview(Screen s, TextFieldHelper field, String shown) {
+		try {
+			if(field.getCursorPos() > signStart) {
+				field.setSelectionRange(signStart, field.getCursorPos());
+			}
+			field.insertText(shown);
+		} catch(Exception _) {}
 	}
 
 	private static void commitSignHexLiteral(Screen s, TextFieldHelper field) {
-		field.removeCharsFromCursor(1);
+		removeSignCharacter(s, field);
 		signBuffer.toString().codePoints().forEach(cp -> s.charTyped(new CharacterEvent(cp)));
+	}
+
+	private static void removeSignCharacter(Screen s, TextFieldHelper field) {
+		field.removeFromCursor(1, TextFieldHelper.CursorStep.CHARACTER);
+	}
+
+	private static String previewText() {
+		return signBuffer.isEmpty() ? "u" : parse(signBuffer.toString());
 	}
 
 	public static Identifier id(String path) {
