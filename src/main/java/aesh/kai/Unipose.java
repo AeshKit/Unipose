@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
@@ -234,7 +235,7 @@ public class Unipose implements ModInitializer {
 					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT ||
 					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_LEFT ||
 					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_MIDDLE) {
-				commitSignHexLiteral(s, ((SignAccessor) s).aesh$getSignField());
+				commitSignHexLiteral(((SignAccessor) s).aesh$getSignField());
 				resetSignState();
 			}
 		});
@@ -244,11 +245,19 @@ public class Unipose implements ModInitializer {
 
 			final boolean isHexDigit = Character.digit(characterEvent.codepoint(), 16) != -1;
 			if(isHexDigit && signBuffer.length() < MAX_UNICODE_HEX_DIGITS) signBuffer.append(Character.toString(Character.toLowerCase(characterEvent.codepoint())));
-			setSignPreview(s, ((SignAccessor) s).aesh$getSignField(), previewText());
+			setSignPreview(((SignAccessor) s).aesh$getSignField(), previewText());
 
 			LOGGER.info(signBuffer.toString());
 
 			return false;
+		});
+
+		ScreenEvents.afterForeground(screen).register((s, dc, _, _, _) -> {
+			if(!isSignComposing) return;
+			final Font font = Minecraft.getInstance().font;
+			final int x = s.width / 2 - font.width(s.getTitle()) / 2;
+			final String text = "u" + signBuffer.toString().toLowerCase();
+			dc.text(font, text, x, 50, 0xFF_FFFFFF);
 		});
 	}
 
@@ -268,7 +277,7 @@ public class Unipose implements ModInitializer {
 		}
 
 		if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
-			setSignPreview(s, field, "");
+			setSignPreview(field, "");
 			resetSignState();
 			return false;
 		}
@@ -280,12 +289,12 @@ public class Unipose implements ModInitializer {
 
 		if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
 			if(signBuffer.isEmpty()) {
-				setSignPreview(s, field, "");
+				setSignPreview(field, "");
 				resetSignState();
 				return false;
 			}
 			signBuffer.setLength(signBuffer.length() - 1);
-			setSignPreview(s, field, previewText());
+			setSignPreview(field, previewText());
 			return false;
 		}
 
@@ -329,7 +338,7 @@ public class Unipose implements ModInitializer {
 		signBuffer.setLength(0);
 	}
 
-	private static void setSignPreview(Screen s, TextFieldHelper field, String shown) {
+	private static void setSignPreview(TextFieldHelper field, String shown) {
 		try {
 			if(field.getCursorPos() > signStart) {
 				field.setSelectionRange(signStart, field.getCursorPos());
@@ -338,8 +347,8 @@ public class Unipose implements ModInitializer {
 		} catch(Exception _) {}
 	}
 
-	private static void commitSignHexLiteral(Screen s, TextFieldHelper field) {
-		setSignPreview(s, field, "u" + signBuffer);
+	private static void commitSignHexLiteral(TextFieldHelper field) {
+		setSignPreview(field, "u" + signBuffer);
 		resetSignState();
 	}
 
@@ -347,6 +356,7 @@ public class Unipose implements ModInitializer {
 		return signBuffer.isEmpty() ? "u" : parse(signBuffer.toString());
 	}
 
+	@SuppressWarnings("unused")
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
