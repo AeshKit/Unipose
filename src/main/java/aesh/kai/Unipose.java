@@ -1,6 +1,5 @@
 package aesh.kai;
 
-import aesh.kai.mixin.SignAccessor;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -8,9 +7,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -41,7 +38,7 @@ public class Unipose implements ModInitializer {
 			reset();
 
 			if(screen instanceof AbstractSignEditScreen) {
-				registerSign(screen);
+//				registerSign(screen);
 				return;
 			}
 
@@ -232,123 +229,6 @@ public class Unipose implements ModInitializer {
 		startPos = -1;
 	}
 
-	/* SIGN STUFFS */
-
-	private static boolean isSignComposing = false;
-	private static final StringBuilder signBuffer = new StringBuilder();
-	private static int signStart = -1;
-
-	private static void registerSign(Screen screen) {
-		ScreenKeyboardEvents.allowKeyPress(screen).register(Unipose::handleSignKeyEvent);
-
-		ScreenMouseEvents.beforeMouseClick(screen).register((s, mouseButtonEvent) -> {
-			if(!isSignComposing) return;
-
-			if(
-					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT ||
-					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_LEFT ||
-					mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_MIDDLE) {
-				commitSignHexLiteral(((SignAccessor) s).aesh$getSignField());
-				resetSignState();
-			}
-		});
-
-		ScreenKeyboardEvents.allowCharType(screen).register((s, characterEvent) -> {
-			if(!isSignComposing) return true;
-
-			final boolean isHexDigit = Character.digit(characterEvent.codepoint(), 16) != -1;
-			if(isHexDigit && signBuffer.length() < MAX_UNICODE_HEX_DIGITS) signBuffer.append(Character.toString(Character.toLowerCase(characterEvent.codepoint())));
-			setSignPreview(((SignAccessor) s).aesh$getSignField(), previewText());
-
-			return false;
-		});
-
-		ScreenEvents.afterForeground(screen).register((s, dc, _, _, _) -> {
-			if(!isSignComposing) return;
-			final Font font = Minecraft.getInstance().font;
-			final int x = s.width / 2 - font.width(s.getTitle()) / 2;
-			final String text = "u" + signBuffer.toString().toLowerCase();
-			dc.text(font, text, x, 50, 0xFF_FFFFFF);
-		});
-	}
-
-	private static boolean handleSignKeyEvent(Screen s, KeyEvent keyEvent) {
-		final TextFieldHelper field = ((SignAccessor) s).aesh$getSignField();
-
-		if(!isSignComposing) {
-			if(!isTrigger(keyEvent)) return true;
-			startSignComposing(field);
-			return false;
-		}
-
-		if(isTrigger(keyEvent)) {
-			resetSignState();
-			startSignComposing(field);
-			return false;
-		}
-
-		if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
-			setSignPreview(field, "");
-			resetSignState();
-			return false;
-		}
-
-		if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
-			resetSignState();
-			return false;
-		}
-
-		if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
-			if(signBuffer.isEmpty()) {
-				setSignPreview(field, "");
-				resetSignState();
-				return false;
-			}
-			signBuffer.setLength(signBuffer.length() - 1);
-			setSignPreview(field, previewText());
-			return false;
-		}
-
-		if(keyEvent.isRight()) {
-			resetSignState();
-			return false;
-		}
-
-		if(isNavigationKey(keyEvent)) {
-			resetSignState();
-			return true;
-		}
-
-		if(keyEvent.isCut()) {
-			Minecraft.getInstance().keyboardHandler.setClipboard(parseForSign(signBuffer.toString()));
-			setSignPreview(field, "");
-			resetSignState();
-			return false;
-		}
-
-		if(keyEvent.isCopy()) {
-			Minecraft.getInstance().keyboardHandler.setClipboard(parseForSign(signBuffer.toString()));
-			return false;
-		}
-
-		if(keyEvent.isPaste() || keyEvent.isSelectAll()) {
-			resetSignState();
-			return true;
-		}
-
-		return false;
-	}
-
-	private static void startSignComposing(TextFieldHelper field) {
-		resetSignState();
-
-		signStart = field.getCursorPos();
-		field.insertText("u");
-		if(field.getCursorPos() == signStart) return; // Can't insert new character
-
-		isSignComposing = true;
-	}
-
 	private static boolean isNavigationKey(KeyEvent keyEvent) {
 		return switch(keyEvent.key()) {
 			case InputConstants.KEY_LEFT,
@@ -359,29 +239,6 @@ public class Unipose implements ModInitializer {
 					InputConstants.KEY_END -> true;
 			default -> false;
 		};
-	}
-
-	private static void resetSignState() {
-		isSignComposing = false;
-		signBuffer.setLength(0);
-	}
-
-	private static void setSignPreview(TextFieldHelper field, String shown) {
-		try {
-			if(field.getCursorPos() > signStart) {
-				field.setSelectionRange(signStart, field.getCursorPos());
-			}
-			field.insertText(shown);
-		} catch(Exception _) {}
-	}
-
-	private static void commitSignHexLiteral(TextFieldHelper field) {
-		setSignPreview(field, "u" + signBuffer);
-		resetSignState();
-	}
-
-	private static String previewText() {
-		return signBuffer.isEmpty() ? "u" : parseForSign(signBuffer.toString());
 	}
 
 	@SuppressWarnings("unused")
