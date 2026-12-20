@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+issueTrackerURL = "https://github.com/AeshKit/Unipose/issues"
+license = "GPL-2.0-only"
+
+[[mods]]
+modId = "unipose"
+version = "${version}"
+displayName = "Unipose"
+authors = "KaidenKraft"
+description = '''
+Linux Unicode composition in your favorite block game !
+'''
+#logoFile = ""
+
+[[dependencies.unipose]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.4.x,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.unipose]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.unipose]]
+modId = "architectury"
+type = "required"
+versionRange = "[22.0.3,)"
+ordering = "AFTER"
+side = "BOTH"
+
+#[[mixins]]
+#config = "unipose.mixins.json"
