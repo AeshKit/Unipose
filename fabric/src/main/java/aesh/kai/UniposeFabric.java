@@ -19,14 +19,6 @@ import net.minecraft.util.FormattedCharSequence;
 import com.mojang.blaze3d.platform.InputConstants;
 
 public class UniposeFabric implements ModInitializer {
-	public static final String MOD_ID = "unipose";
-
-	// 8 for parity, even though 0x10FFFF is the biggest value
-	public static final int MAX_UNICODE_HEX_DIGITS = 8;
-
-	private static boolean isComposing = false;
-	private static EditBox target = null;
-	private static int startPos = -1;
 
 	@Override
 	public void onInitialize() {
@@ -34,12 +26,6 @@ public class UniposeFabric implements ModInitializer {
 		Unipose.init();
 
 		ScreenEvents.BEFORE_INIT.register(((_, screen, _, _) -> {
-			reset();
-
-			if(screen instanceof AbstractSignEditScreen) {
-//				registerSign(screen);
-				return;
-			}
 
 			// Checks if a key should be allowed to be pressed.
 			// I.E. whether we want vanilla logic to dictate the key press
@@ -139,33 +125,6 @@ public class UniposeFabric implements ModInitializer {
 		return false;
 	}
 
-	private static boolean startComposing(Screen screen) {
-		if(!(screen.getFocused() instanceof EditBox editBox)) return false;
-
-		target = editBox;
-		isComposing = true;
-		editBox.insertText("u");
-		startPos = editBox.getCursorPosition() - 1;
-
-		editBox.addFormatter((s, firstChar) -> {
-			if(!isComposing) return FormattedCharSequence.forward(s, Style.EMPTY);
-
-			final int start = Math.clamp(startPos - firstChar, 0, s.length());
-			final int end = Math.clamp(target.getCursorPosition() - firstChar, 0, s.length());
-
-			final String textBefore = s.substring(0, start);
-			final String hexCode = s.substring(start, end);
-			final String textAfter = s.substring(end);
-
-			return Component.literal(textBefore)
-					.append(Component.literal(hexCode).withStyle(ChatFormatting.UNDERLINE))
-					.append(Component.literal(textAfter))
-					.getVisualOrderText();
-		});
-
-		return true;
-	}
-
 	private static void stopComposing() {
 		if(target != null) target.deleteCharsToPos(startPos);
 		reset();
@@ -214,18 +173,6 @@ public class UniposeFabric implements ModInitializer {
 		}
 
 		target.deleteCharsToPos(target.getCursorPosition() - 1);
-	}
-
-	private static boolean isTrigger(KeyEvent keyEvent) {
-		return keyEvent.key() == InputConstants.KEY_U
-				&& keyEvent.hasControlDown()
-				&& keyEvent.hasShiftDown();
-	}
-
-	private static void reset() {
-		isComposing = false;
-		target = null;
-		startPos = -1;
 	}
 
 	private static boolean isNavigationKey(KeyEvent keyEvent) {
