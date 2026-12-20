@@ -18,7 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import com.mojang.blaze3d.platform.InputConstants;
 
-public class Unipose implements ModInitializer {
+public class UniposeFabric implements ModInitializer {
 	public static final String MOD_ID = "unipose";
 
 	// 8 for parity, even though 0x10FFFF is the biggest value
@@ -30,6 +30,8 @@ public class Unipose implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+
+		Unipose.init();
 
 		ScreenEvents.BEFORE_INIT.register(((_, screen, _, _) -> {
 			reset();
