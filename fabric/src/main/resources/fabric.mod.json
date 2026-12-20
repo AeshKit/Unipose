@@ -16,7 +16,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"aesh.kai.Unipose"
+			"aesh.kai.UniposeFabric"
 		]
 	},
 	"depends": {
