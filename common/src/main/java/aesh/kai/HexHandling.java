@@ -1,8 +1,11 @@
 package aesh.kai;
 
-import static aesh.kai.GlobalsHandling.reset;
-import static aesh.kai.Unipose.startPos;
-import static aesh.kai.Unipose.target;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.input.KeyEvent;
+
+import static aesh.kai.Globals.reset;
+import static aesh.kai.Globals.startPos;
+import static aesh.kai.Globals.target;
 
 public class HexHandling {
     public static void commitHexValue() {
@@ -32,7 +35,23 @@ public class HexHandling {
         return "�"; // U+FFFD, or REPLACEMENT CHARACTER
     }
 
+    public static String parseForSign(String hex) {
+        try {
+            final int codepoint = Integer.parseInt(hex, 16);
+
+            if(Character.isValidCodePoint(codepoint))
+                return new String(Character.toChars(codepoint));
+        } catch(NumberFormatException _) {}
+        return "�"; // U+FFFD, or REPLACEMENT CHARACTER
+    }
+
     public static boolean isValidHex(int c) {
         return c > 0x1F && c != 0x7F && c != 0xA7;
+    }
+
+    public static boolean isTrigger(KeyEvent keyEvent) {
+        return keyEvent.key() == InputConstants.KEY_U
+                && keyEvent.hasControlDown()
+                && keyEvent.hasShiftDown();
     }
 }
