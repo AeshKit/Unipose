@@ -17,12 +17,9 @@ import net.minecraft.resources.Identifier;
 
 import net.minecraft.util.FormattedCharSequence;
 import com.mojang.blaze3d.platform.InputConstants;
-//import org.slf4j.Logger;
-//import org.slf4j.LoggerFactory;
 
 public class Unipose implements ModInitializer {
 	public static final String MOD_ID = "unipose";
-//	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	// 8 for parity, even though 0x10FFFF is the biggest value
 	public static final int MAX_UNICODE_HEX_DIGITS = 8;
