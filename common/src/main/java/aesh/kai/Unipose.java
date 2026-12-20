@@ -15,80 +15,43 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
+
 public class Unipose {
     public static final String MOD_ID = "unipose";
 
     // 8 for parity, even though 0x10FFFF is the biggest value
     public static final int MAX_UNICODE_HEX_DIGITS = 8;
 
-    private static boolean isComposing = false;
-    private static EditBox target = null;
-    private static int startPos = -1;
+    public static boolean isComposing = false;
+    public static EditBox target = null;
+    public static int startPos = -1;
 
     public static void init() {
-        ClientGuiEvent.INIT_PRE.register((scrn, _) -> {
+        ClientGuiEvent.INIT_PRE.register((screen, _) -> {
             reset();
 
-            if(scrn instanceof AbstractSignEditScreen) {
+            if(screen instanceof AbstractSignEditScreen) {
                 // TODO: sign stuff ~
                 return null;
             }
 
-            if(!(scrn.getFocused() instanceof EditBox editBox)) return null;
+            if(!(screen.getFocused() instanceof EditBox editBox)) return null;
 
-            ClientScreenInputEvent.KEY_PRESSED_PRE.register((_, screen, keyEvent) -> {
+            ClientScreenInputEvent.KEY_PRESSED_PRE.register((_, s, keyEvent) -> {
                 if(!isComposing) {
-                    if(isTrigger(keyEvent) && startComposing(screen)) return EventResult.interruptTrue();
+                    if(isTrigger(keyEvent) && startComposing(s)) return EventResult.interruptTrue();
                     return EventResult.interruptFalse();
                 }
-                return handleEditBoxKey();
+                return KeyHandling.handleEditBoxKey(keyEvent, s);
             });
 
             return null;
         });
     }
 
-    private static EventResult handleEditBoxKey() {
-
-        return EventResult.interruptFalse();
-    }
-
-    private static boolean startComposing(Screen screen) {
-        if(!(screen.getFocused() instanceof EditBox editBox)) return false;
-
-        target = editBox;
-        isComposing = true;
-        editBox.insertText("u");
-        startPos = editBox.getCursorPosition() - 1;
-
-        editBox.addFormatter((s, firstChar) -> {
-            if(!isComposing) return FormattedCharSequence.forward(s, Style.EMPTY);
-
-            final int start = Math.clamp(startPos - firstChar, 0, s.length());
-            final int end = Math.clamp(target.getCursorPosition() - firstChar, 0, s.length());
-
-            final String textBefore = s.substring(0, start);
-            final String hexCode = s.substring(start, end);
-            final String textAfter = s.substring(end);
-
-            return Component.literal(textBefore)
-                    .append(Component.literal(hexCode).withStyle(ChatFormatting.UNDERLINE))
-                    .append(Component.literal(textAfter))
-                    .getVisualOrderText();
-        });
-
-        return true;
-    }
-
     private static boolean isTrigger(KeyEvent keyEvent) {
         return keyEvent.key() == InputConstants.KEY_U
                 && keyEvent.hasControlDown()
                 && keyEvent.hasShiftDown();
-    }
-
-    private static void reset() {
-        isComposing = false;
-        target = null;
-        startPos = -1;
     }
 }

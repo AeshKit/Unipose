@@ -61,10 +61,6 @@ public class UniposeFabric implements ModInitializer {
 	}
 
 	private static boolean handleKeyEvent(KeyEvent keyEvent, Screen s) {
-		if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
-			stopComposing();
-			return false;
-		}
 
 		// confirmation = enter
 		if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
@@ -144,16 +140,6 @@ public class UniposeFabric implements ModInitializer {
 
 	private static boolean isValidHex(int c) {
 		return c > 0x1F && c != 0x7F && c != 0xA7;
-	}
-
-	private static String parse(String hex) {
-		try {
-			final int codepoint = Integer.parseInt(hex, 16);
-
-			if(Character.isValidCodePoint(codepoint) && isValidHex(codepoint))
-				return new String(Character.toChars(codepoint));
-		} catch(NumberFormatException _) {}
-		return "�"; // U+FFFD, or REPLACEMENT CHARACTER
 	}
 
 	private static String parseForSign(String hex) {
