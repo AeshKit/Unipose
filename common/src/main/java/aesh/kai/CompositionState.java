@@ -6,18 +6,14 @@ import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 public class CompositionState {
     public EditBox target;
     public AbstractSignEditScreen sign;
-    private int startPos = -1;
+    public int startPos = -1;
 
     public boolean isComposing() {
         return target != null;
     }
 
-    public int getStartPos() {
-        return startPos;
-    }
-
-    public void setStartPos(int startingPosition) {
-        startPos = startingPosition;
+    public boolean isSignComposing() {
+        return sign != null;
     }
 
     public String hexCode() {
