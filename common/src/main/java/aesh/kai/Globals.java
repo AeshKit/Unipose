@@ -3,6 +3,7 @@ package aesh.kai;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
@@ -38,6 +39,14 @@ public class Globals {
                     .append(Component.literal(textAfter))
                     .getVisualOrderText();
         });
+
+        return true;
+    }
+
+    public static boolean startSignComposing(Screen screen) {
+        if(!(screen.getFocused() instanceof SignEditScreen)) return false;
+
+
 
         return true;
     }
