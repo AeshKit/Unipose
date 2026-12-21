@@ -11,21 +11,20 @@ public class Unipose {
     public static final String MOD_ID = "unipose";
 
     public static void init() {
-        ClientGuiEvent.INIT_PRE.register((screen, _) -> {
+        ClientGuiEvent.INIT_PRE.register((_, _) -> {
             Globals.reset();
             return EventResult.pass();
         });
 
         ClientScreenInputEvent.KEY_PRESSED_PRE.register((_, s, keyEvent) -> {
-            if(!isComposing) {
-                // TODO: sign stuff ~
-                if(!(s instanceof AbstractSignEditScreen)
-                        && HexHandling.isTrigger(keyEvent)
-                        && Globals.startComposing(s))
-                    return EventResult.interruptTrue();
-                return EventResult.pass();
-            }
-            return KeyHandling.handleEditBoxKey(keyEvent, s);
+            if(isComposing) return KeyHandling.handleEditBoxKey(keyEvent, s);
+            if(!HexHandling.isTrigger(keyEvent)) return EventResult.pass();
+
+            final boolean started = (s instanceof AbstractSignEditScreen) ?
+                    Globals.startSignComposing(s) :
+                    Globals.startComposing(s);
+
+            return started ? EventResult.interruptTrue() : EventResult.pass();
         });
 
         ClientScreenInputEvent.CHAR_TYPED_PRE.register((_, _, characterEvent) -> {
@@ -42,7 +41,7 @@ public class Unipose {
         });
 
         // Last parameter "boolean" in lambda isn't in the docs, but whatever just roll with it.
-        ClientScreenInputEvent.MOUSE_CLICKED_PRE.register((_, _, mouseButtonEvent, _) -> {
+        ClientScreenInputEvent.MOUSE_CLICKED_PRE.register((_, _, _, _) -> {
             if(isComposing && target != null) reset();
             return EventResult.pass();
         });
