@@ -3,7 +3,7 @@ package aesh.kai;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.SignEditScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
@@ -14,6 +14,7 @@ public class Globals {
 
     public static boolean isComposing = false;
     public static EditBox target = null;
+    public static AbstractSignEditScreen sign = null;
     public static int startPos = -1;
 
     public static boolean startComposing(Screen screen) {
@@ -44,9 +45,10 @@ public class Globals {
     }
 
     public static boolean startSignComposing(Screen screen) {
-        if(!(screen.getFocused() instanceof SignEditScreen)) return false;
+        if(!(screen.getFocused() instanceof AbstractSignEditScreen signEditScreen) || !signEditScreen.isFocused()) return false;
 
-
+        sign = signEditScreen;
+        isComposing = true;
 
         return true;
     }
