@@ -13,6 +13,7 @@ public class Globals {
     public static final int MAX_UNICODE_HEX_DIGITS = 8;
 
     public static boolean isComposing = false;
+    public static boolean isSignComposing = false;
     public static EditBox target = null;
     public static AbstractSignEditScreen sign = null;
     public static int startPos = -1;
@@ -45,10 +46,10 @@ public class Globals {
     }
 
     public static boolean startSignComposing(Screen screen) {
-        if(!(screen.getFocused() instanceof AbstractSignEditScreen signEditScreen) || !signEditScreen.isFocused()) return false;
+        if(!(screen instanceof AbstractSignEditScreen signEditScreen) || !signEditScreen.isFocused()) return false;
 
         sign = signEditScreen;
-        isComposing = true;
+        isSignComposing = true;
 
         return true;
     }
