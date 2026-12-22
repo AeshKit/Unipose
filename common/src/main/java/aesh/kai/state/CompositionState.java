@@ -18,11 +18,13 @@ public class CompositionState {
     }
 
     public String hexCode() {
-        return target.getValue().substring(startPos + 1, target.getCursorPosition());
+        final String hexValue = target.getValue().substring(startPos + 1, target.getCursorPosition());
+        if(hexValue.isEmpty()) return "u";
+        return hexValue;
     }
 
     public String signHexCode() {
-        if(signHexSoFar.equals("u")) return signHexSoFar;
+        if(signHexSoFar.equals("u")) return "u";
         return signHexSoFar.substring(1);
     }
 
