@@ -25,5 +25,6 @@ public class CompositionState {
         target = null;
         sign = null;
         startPos = -1;
+        signHexSoFar = "";
     }
 }
