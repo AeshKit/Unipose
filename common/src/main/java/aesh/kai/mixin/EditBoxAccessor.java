@@ -6,6 +6,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(EditBox.class)
 public interface EditBoxAccessor {
-    @Accessor("displayPos") int unipose$getDisplayPos();
-    @Accessor("textX") int unipose$getTextX();
+    @Accessor("displayPos") int getDisplayPos();
+    @Accessor("textX") int getTextX();
 }
