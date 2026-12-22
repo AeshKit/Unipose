@@ -1,4 +1,4 @@
-package aesh.kai;
+package aesh.kai.state;
 
 public class TextManip {
     public static void deleteChar(CompositionState state) {

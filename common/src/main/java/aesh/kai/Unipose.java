@@ -1,5 +1,9 @@
 package aesh.kai;
 
+import aesh.kai.state.Compose;
+import aesh.kai.state.CompositionState;
+import aesh.kai.state.HexHandling;
+import aesh.kai.state.KeyHandling;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import dev.architectury.event.events.client.ClientScreenInputEvent;
@@ -45,8 +49,6 @@ public class Unipose {
                 state.target.insertText(Character.toString(Character.toLowerCase(c)));
             } else { // state.isSignComposing == true
                 state.signHexSoFar += Character.toString(Character.toLowerCase(c));
-                // TODO: Remove me before release !!
-                System.out.println(state.signHexSoFar);
             }
 
             return EventResult.interruptTrue();

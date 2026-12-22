@@ -1,4 +1,4 @@
-package aesh.kai;
+package aesh.kai.state;
 
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
