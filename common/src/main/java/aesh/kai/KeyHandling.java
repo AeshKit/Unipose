@@ -6,62 +6,59 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 
-import static aesh.kai.Globals.startPos;
-import static aesh.kai.Globals.target;
-
 public class KeyHandling {
-    public static EventResult handleEditBoxKey(KeyEvent keyEvent, Screen s) {
+    public static EventResult handleEditBoxKey(CompositionState state, KeyEvent keyEvent, Screen s) {
         if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
-            Globals.stopComposing();
+            Compose.stopComposing(state);
             return EventResult.interruptTrue();
         }
 
         if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
-            if(target != null) HexHandling.commitHexValue();
+            if(state.target != null) HexHandling.commitHexValue(state);
             return EventResult.interruptTrue();
         }
 
         if(HexHandling.isTrigger(keyEvent)) {
-            if(target != null) HexHandling.commitHexValue();
-            return Globals.startComposing(s) ? EventResult.interruptTrue() : EventResult.interruptFalse();
+            if(state.target != null) HexHandling.commitHexValue(state);
+            return Compose.startComposing(state, s) ? EventResult.interruptTrue() : EventResult.interruptFalse();
         }
 
         if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
-            if(target != null) TextManip.deleteChar();
+            if(state.target != null) TextManip.deleteChar();
             return EventResult.interruptTrue();
         }
 
         if(keyEvent.isRight()) {
-            Globals.reset();
+            state.reset();
             return EventResult.interruptTrue();
         }
 
         if(keyEvent.isCut()) {
-            if(target != null) {
-                String hex = target.getValue().substring(startPos + 1, target.getCursorPosition());
+            if(state.target != null) {
+                String hex = state.target.getValue().substring(state.startPos + 1, state.target.getCursorPosition());
                 Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(hex));
                 // Not a sign, but parseForSign is more inclusive to illegal values.
                 // These values can still be pasted in a sign, or in some cases used by the OS
             }
-            Globals.stopComposing();
+            Compose.stopComposing(state);
             return EventResult.interruptTrue();
         }
 
         if(keyEvent.isCopy()) {
-            if(target != null) {
-                String hex = target.getValue().substring(startPos + 1, target.getCursorPosition());
+            if(state.target != null) {
+                String hex = state.target.getValue().substring(state.startPos + 1, state.target.getCursorPosition());
                 Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(hex));
             }
             return EventResult.interruptTrue();
         }
 
         if(keyEvent.isPaste()) {
-            if(target != null) HexHandling.commitHexValue();
+            if(state.target != null) HexHandling.commitHexValue(state);
             return EventResult.pass();
         }
 
-        if(keyEvent.isSelectAll()) {
-            Globals.reset();
+        if(keyEvent.isSelectAll() || isNavigationKey(keyEvent)) {
+            state.reset();
             return EventResult.pass();
         }
 
