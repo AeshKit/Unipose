@@ -37,15 +37,13 @@ public class KeyHandling {
         }
 
         if(keyEvent.isCut()) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(state.hexCode()));
-            // Not a sign, but parseForSign is more inclusive to illegal values.
-            // These values can still be pasted in a sign, or in some cases used by the OS
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.hexCode()));
             Compose.stopComposing(state);
             return EventResult.interruptTrue();
         }
 
         if(keyEvent.isCopy()) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(state.hexCode()));
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.hexCode()));
             final int highlightPos = state.startPos;
             final EditBox target = state.target;
             HexHandling.commitUnicode(state);
@@ -90,13 +88,13 @@ public class KeyHandling {
         }
 
         if(keyEvent.isCut()) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(state.signHexCode()));
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.signHexCode()));
             Compose.stopSignComposing(state);
             return EventResult.interruptTrue();
         }
 
         if(keyEvent.isCopy()) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(state.signHexCode()));
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.signHexCode()));
             final int highlightPos = state.startPos;
             final EditBox target = state.target;
             HexHandling.commitSignUnicode(state);
