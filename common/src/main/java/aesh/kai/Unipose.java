@@ -36,7 +36,7 @@ public class Unipose {
                     Compose.startSignComposing(state, screen) :
                     Compose.startComposing(state, screen);
 
-            return started ? EventResult.interruptTrue() : EventResult.pass();
+            return started ? EventResult.interruptFalse() : EventResult.pass();
         });
 
         ClientScreenInputEvent.CHAR_TYPED_PRE.register((_, _, characterEvent) -> {
@@ -46,7 +46,7 @@ public class Unipose {
             final boolean isHexDigit = Character.digit(c, 16) != -1;
             final int hexDigits = state.target.getCursorPosition() - state.startPos - 1;
 
-            if(!isHexDigit || hexDigits >= MAX_UNICODE_HEX_DIGITS) return EventResult.interruptTrue();
+            if(!isHexDigit || hexDigits >= MAX_UNICODE_HEX_DIGITS) return EventResult.interruptFalse();
 
             if(state.isComposing()) {
                 state.target.insertText(Character.toString(Character.toLowerCase(c)));
@@ -54,7 +54,7 @@ public class Unipose {
                 state.signHexSoFar += Character.toString(Character.toLowerCase(c));
             }
 
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         });
 
         // Last parameter "boolean" in lambda isn't in the docs, but whatever just roll with it.
