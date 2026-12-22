@@ -1,5 +1,6 @@
 package aesh.kai;
 
+import aesh.kai.render.TextOverlay;
 import aesh.kai.state.Compose;
 import aesh.kai.state.CompositionState;
 import aesh.kai.state.HexHandling;
@@ -18,6 +19,8 @@ public class Unipose {
 
     public static void init() {
         final CompositionState state = new CompositionState();
+
+        TextOverlay.register(state);
 
         ClientGuiEvent.INIT_PRE.register((_, _) -> {
             state.reset();
