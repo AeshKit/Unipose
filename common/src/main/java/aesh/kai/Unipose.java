@@ -3,6 +3,7 @@ package aesh.kai;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import dev.architectury.event.events.client.ClientScreenInputEvent;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 
 public class Unipose {
@@ -19,26 +20,34 @@ public class Unipose {
             return EventResult.pass();
         });
 
-        ClientScreenInputEvent.KEY_PRESSED_PRE.register((_, s, keyEvent) -> {
-            if(state.isComposing()) return KeyHandling.handleEditBoxKey(state, keyEvent, s);
-            if(!HexHandling.isTrigger(keyEvent)) return EventResult.pass();
+        ClientScreenInputEvent.KEY_PRESSED_PRE.register((_, screen, keyEvent) -> {
+            if(state.isComposing()) return KeyHandling.handleEditBoxKey(state, keyEvent, screen);
+            if(state.isSignComposing()) return KeyHandling.handleSignKey(state, keyEvent, screen);
+            if(!HexHandling.isTrigger(keyEvent) || !(screen.getFocused() instanceof EditBox)) return EventResult.pass();
 
-            final boolean started = (s instanceof AbstractSignEditScreen) ?
-                    Compose.startSignComposing(state, s) :
-                    Compose.startComposing(state, s);
+            final boolean started = (screen instanceof AbstractSignEditScreen) ?
+                    Compose.startSignComposing(state, screen) :
+                    Compose.startComposing(state, screen);
 
             return started ? EventResult.interruptTrue() : EventResult.pass();
         });
 
         ClientScreenInputEvent.CHAR_TYPED_PRE.register((_, _, characterEvent) -> {
-            if(!state.isComposing() || state.target == null) return EventResult.pass();
+            if(!(state.isComposing() || state.isSignComposing()) || state.target == null) return EventResult.pass();
 
             final int c = characterEvent.codepoint();
             final boolean isHexDigit = Character.digit(c, 16) != -1;
             final int hexDigits = state.target.getCursorPosition() - state.startPos - 1;
 
-            if(isHexDigit && hexDigits < MAX_UNICODE_HEX_DIGITS)
+            if(!isHexDigit || hexDigits >= MAX_UNICODE_HEX_DIGITS) return EventResult.interruptTrue();
+
+            if(state.isComposing()) {
                 state.target.insertText(Character.toString(Character.toLowerCase(c)));
+            } else { // state.isSignComposing == true
+                state.signHexSoFar += Character.toString(Character.toLowerCase(c));
+                // TODO: Remove me before release !!
+                System.out.println(state.signHexSoFar);
+            }
 
             return EventResult.interruptTrue();
         });
@@ -46,6 +55,8 @@ public class Unipose {
         // Last parameter "boolean" in lambda isn't in the docs, but whatever just roll with it.
         ClientScreenInputEvent.MOUSE_CLICKED_PRE.register((_, _, _, _) -> {
             if(state.isComposing() && state.target != null) state.reset();
+            else if(state.isSignComposing() && state.target != null) HexHandling.commitSignHexLiteral(state);
+
             return EventResult.pass();
         });
     }
