@@ -70,8 +70,6 @@ public class Compose {
                     .getVisualOrderText();
         });
 
-        System.out.println(state.signHexSoFar);
-
         return true;
     }
 
