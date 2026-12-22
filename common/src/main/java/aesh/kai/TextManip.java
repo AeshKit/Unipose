@@ -1,16 +1,12 @@
 package aesh.kai;
 
-import static aesh.kai.Globals.stopComposing;
-import static aesh.kai.Globals.startPos;
-import static aesh.kai.Globals.target;
-
 public class TextManip {
-    public static void deleteChar() {
-        if(target.getCursorPosition() == startPos + 1) {
-            stopComposing();
+    public static void deleteChar(CompositionState state) {
+        if(state.target.getCursorPosition() == state.startPos + 1) {
+            Compose.stopComposing(state);
             return;
         }
 
-        target.deleteCharsToPos(target.getCursorPosition() - 1);
+        state.target.deleteCharsToPos(state.target.getCursorPosition() - 1);
     }
 }

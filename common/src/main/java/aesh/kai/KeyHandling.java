@@ -24,7 +24,7 @@ public class KeyHandling {
         }
 
         if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
-            if(state.target != null) TextManip.deleteChar();
+            if(state.target != null) TextManip.deleteChar(state);
             return EventResult.interruptTrue();
         }
 
