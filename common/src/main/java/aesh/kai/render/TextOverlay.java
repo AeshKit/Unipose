@@ -1,6 +1,7 @@
 package aesh.kai.render;
 
 import aesh.kai.state.CompositionState;
+import aesh.kai.state.HexHandling;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -22,13 +23,18 @@ public class TextOverlay {
 
     private static Renderable getSignRenderable(final AbstractSignEditScreen screen, final CompositionState state) {
         return graphics -> {
+            if(!state.isSignComposing()) return;
+
             final Font font = Minecraft.getInstance().font;
             final int x = screen.width / 2 - font.width(screen.getTitle()) / 2;
-            final int y = SIGN_TITLE_Y + font.lineHeight + 4; // 4 as font descent
+            final int descent = font.lineHeight + 4;
+            final int y = SIGN_TITLE_Y + descent;
 
-            final Component text = Component.literal(state.signHexSoFar).withStyle(ChatFormatting.UNDERLINE);
+            final Component unicodeHex = Component.literal(state.signHexSoFar).withStyle(ChatFormatting.UNDERLINE);
+            final Component preview = Component.literal(HexHandling.parse(state.signHexCode()) + " ").withStyle(ChatFormatting.ITALIC);
 
-            graphics.text(font, text, x, y, 0xFF_AAAAAA, true);
+            graphics.text(font, unicodeHex, x, y, 0xFF_AAAAAA, true);
+            graphics.text(font, preview, x, y + descent, 0xFF_AAAAAA, true);
         };
     }
 }
