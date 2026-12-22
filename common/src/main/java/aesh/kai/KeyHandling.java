@@ -3,6 +3,7 @@ package aesh.kai;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.architectury.event.EventResult;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 
@@ -16,12 +17,12 @@ public class KeyHandling {
         }
 
         if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
-            HexHandling.commitHexValue(state);
+            HexHandling.commitUnicode(state);
             return EventResult.interruptTrue();
         }
 
         if(HexHandling.isTrigger(keyEvent)) {
-            HexHandling.commitHexValue(state);
+            HexHandling.commitUnicode(state);
             return Compose.startComposing(state, s) ? EventResult.interruptTrue() : EventResult.interruptFalse();
         }
 
@@ -36,8 +37,7 @@ public class KeyHandling {
         }
 
         if(keyEvent.isCut()) {
-            String hex = state.target.getValue().substring(state.startPos + 1, state.target.getCursorPosition());
-            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(hex));
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(state.hexCode()));
             // Not a sign, but parseForSign is more inclusive to illegal values.
             // These values can still be pasted in a sign, or in some cases used by the OS
             Compose.stopComposing(state);
@@ -45,18 +45,16 @@ public class KeyHandling {
         }
 
         if(keyEvent.isCopy()) {
-            String hex = state.target.getValue().substring(state.startPos + 1, state.target.getCursorPosition());
-            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(hex));
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(state.hexCode()));
+            final int highlightPos = state.startPos;
+            final EditBox target = state.target;
+            HexHandling.commitUnicode(state);
+            target.setHighlightPos(highlightPos);
             return EventResult.interruptTrue();
         }
 
-        if(keyEvent.isPaste()) {
-            HexHandling.commitHexValue(state);
-            return EventResult.pass();
-        }
-
-        if(keyEvent.isSelectAll() || isNavigationKey(keyEvent)) {
-            state.reset();
+        if(keyEvent.isPaste() || keyEvent.isSelectAll() || isNavigationKey(keyEvent)) {
+            HexHandling.commitUnicode(state);
             return EventResult.pass();
         }
 
@@ -72,11 +70,46 @@ public class KeyHandling {
         }
 
         if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
-            HexHandling.commitHexValue(state);
+            HexHandling.commitSignUnicode(state);
             return EventResult.interruptTrue();
         }
 
-        return EventResult.pass();
+        if(HexHandling.isTrigger(keyEvent)) {
+            HexHandling.commitSignUnicode(state);
+            return Compose.startSignComposing(state, s) ? EventResult.interruptTrue() : EventResult.interruptFalse();
+        }
+
+        if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
+            TextManip.deleteCharFromSignHex(state);
+            return EventResult.interruptTrue();
+        }
+
+        if(keyEvent.isRight()) {
+            HexHandling.commitSignHexLiteral(state);
+            return EventResult.interruptTrue();
+        }
+
+        if(keyEvent.isCut()) {
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(state.signHexCode()));
+            Compose.stopSignComposing(state);
+            return EventResult.interruptTrue();
+        }
+
+        if(keyEvent.isCopy()) {
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(state.signHexCode()));
+            final int highlightPos = state.startPos;
+            final EditBox target = state.target;
+            HexHandling.commitSignUnicode(state);
+            target.setHighlightPos(highlightPos);
+            return EventResult.interruptTrue();
+        }
+
+        if(keyEvent.isPaste() || keyEvent.isSelectAll() || isNavigationKey(keyEvent)) {
+            HexHandling.commitSignUnicode(state);
+            return EventResult.pass();
+        }
+
+        return EventResult.interruptTrue();
     }
 
     private static boolean isNavigationKey(KeyEvent keyEvent) {

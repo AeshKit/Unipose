@@ -4,13 +4,13 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 
 public class CompositionState {
-    public EditBox target;
-    public AbstractSignEditScreen sign;
+    public EditBox target = null;
+    public AbstractSignEditScreen sign = null;
     public int startPos = -1;
     public String signHexSoFar = "";
 
     public boolean isComposing() {
-        return target != null;
+        return target != null && !isSignComposing();
     }
 
     public boolean isSignComposing() {
@@ -19,6 +19,10 @@ public class CompositionState {
 
     public String hexCode() {
         return target.getValue().substring(startPos + 1, target.getCursorPosition());
+    }
+
+    public String signHexCode() {
+        return signHexSoFar.substring(1);
     }
 
     public void reset() {
