@@ -65,6 +65,15 @@ public class KeyHandling {
         return EventResult.pass();
     }
 
+    public static EventResult handleSignKey(CompositionState state, KeyEvent keyEvent, Screen s) {
+        if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
+            Compose.stopSignComposing(state);
+            return EventResult.interruptTrue();
+        }
+
+        return EventResult.pass();
+    }
+
     private static boolean isNavigationKey(KeyEvent keyEvent) {
         return switch(keyEvent.key()) {
             case InputConstants.KEY_LEFT,

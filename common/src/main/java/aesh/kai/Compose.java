@@ -13,10 +13,10 @@ public class Compose {
         if(!(screen.getFocused() instanceof EditBox editBox)) return false;
 
         state.target = editBox;
-        editBox.insertText("u");
-        state.startPos = editBox.getCursorPosition() - 1;
+        state.target.insertText("u");
+        state.startPos = state.target.getCursorPosition() - 1;
 
-        editBox.addFormatter((s, firstChar) -> {
+        state.target.addFormatter((s, firstChar) -> {
             if(!state.isComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
 
             final int start = Math.clamp(state.startPos - firstChar, 0, s.length());
@@ -41,10 +41,43 @@ public class Compose {
     }
 
     public static boolean startSignComposing(CompositionState state, Screen screen) {
-        if(!(screen instanceof AbstractSignEditScreen signEditScreen) || !signEditScreen.isFocused()) return false;
-        state.sign = signEditScreen;
+        final EditBox editBox = SignAccessor.getFocusedEditBox(screen);
 
-        // TODO: more sign stuffs ~
+        if(!(screen instanceof AbstractSignEditScreen signEditScreen) || editBox == null) return false;
+        state.target = editBox;
+        state.sign = signEditScreen;
+        state.startPos = state.target.getCursorPosition() - 1;
+
+        if(!SignProps.canCharacterFit(state, screen, ".")) { // thin character. If this can't fit, what can ?
+            state.reset();
+            return false;
+        }
+
+        state.signHexSoFar = "u";
+
+        editBox.insertText(state.signHexSoFar);
+
+        state.target.addFormatter((s, firstChar) -> {
+            if(!state.isSignComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
+
+            final int start = Math.clamp(state.startPos - firstChar, 0, s.length());
+            final int end = Math.clamp(state.target.getCursorPosition() - firstChar, 0, s.length());
+
+            final String textBefore = s.substring(0, start);
+            final String hexCode = s.substring(start, end);
+            final String textAfter = s.substring(end);
+
+            return Component.literal(textBefore)
+                    .append(Component.literal(hexCode).withStyle(ChatFormatting.UNDERLINE))
+                    .append(Component.literal(textAfter))
+                    .getVisualOrderText();
+        });
+
         return true;
+    }
+
+    public static void stopSignComposing(CompositionState state) {
+        if(state.target != null) state.target.deleteCharsToPos(state.startPos);
+        state.reset();
     }
 }

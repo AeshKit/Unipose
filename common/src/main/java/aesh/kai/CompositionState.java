@@ -7,6 +7,7 @@ public class CompositionState {
     public EditBox target;
     public AbstractSignEditScreen sign;
     public int startPos = -1;
+    public String signHexSoFar = "";
 
     public boolean isComposing() {
         return target != null;
