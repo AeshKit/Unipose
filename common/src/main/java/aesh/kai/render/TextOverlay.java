@@ -22,7 +22,7 @@ public class TextOverlay {
         return graphics -> {
             final Font font = Minecraft.getInstance().font;
             final int x = screen.width / 2 - font.width(screen.getTitle()) / 2;
-            final int y = SIGN_TITLE_Y + font.lineHeight + 4; // 2 as font descent
+            final int y = SIGN_TITLE_Y + font.lineHeight + 4; // 4 as font descent
 
             graphics.text(font, state.signHexSoFar, x, y, 0xFF_AAAAAA, true);
         };
