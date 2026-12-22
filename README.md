@@ -2,6 +2,7 @@
   <img 
     src="https://raw.githubusercontent.com/AeshKit/Unipose/gallery/iconBig.png"
     width="260"
+    alt="Underlined unicode hex 1 f 4 9 5, making the 💕 emoji"
     style="image-rendering: pixelated;">
 </p>
 
