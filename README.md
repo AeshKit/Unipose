@@ -7,13 +7,13 @@
 
 # Unipose
 
-Linux unicode composition in minecraft
+Arbitrary iBus unicode composition in Minecraft
 
-This works on any OS, not just Linux. This mod allows you to type any valid UTF character in Minecraft, as long as you know the code for it.
+This works on any OS, not just Linux. This mod allows you to type any valid UTF character in Minecraft, so long as you know the code for it.
 
 ## Usage
 
-In a text box or sign GUI, press `ctrl + shift + u` and you will see either an underlined u [ text box ], or a u with the code displayed above [ sign ]. Type in your hex code and confirm with space or enter to enter in the corresponding Unicode character. Many of the same shortcuts and quirks of Linux Unicode composition are present in this version for parity.
+In a text box or sign GUI, press `ctrl + shift + u` to start composition. Type in your hex code and confirm with space or enter to type the corresponding Unicode character. Many of the same shortcuts and quirks of how this functions on Linux are present in this version for parity.
 
 ## Installation
 

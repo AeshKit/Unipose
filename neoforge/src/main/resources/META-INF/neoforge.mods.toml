@@ -9,7 +9,7 @@ version = "${version}"
 displayName = "Unipose"
 authors = "KaidenKraft"
 description = '''
-Linux Unicode composition in your favorite block game !
+iBus Unicode composition in Minecraft !
 '''
 #logoFile = ""
 
