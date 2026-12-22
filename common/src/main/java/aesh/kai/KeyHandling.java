@@ -8,23 +8,25 @@ import net.minecraft.client.input.KeyEvent;
 
 public class KeyHandling {
     public static EventResult handleEditBoxKey(CompositionState state, KeyEvent keyEvent, Screen s) {
+        if(state.target == null) return EventResult.pass();
+
         if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
             Compose.stopComposing(state);
             return EventResult.interruptTrue();
         }
 
         if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
-            if(state.target != null) HexHandling.commitHexValue(state);
+            HexHandling.commitHexValue(state);
             return EventResult.interruptTrue();
         }
 
         if(HexHandling.isTrigger(keyEvent)) {
-            if(state.target != null) HexHandling.commitHexValue(state);
+            HexHandling.commitHexValue(state);
             return Compose.startComposing(state, s) ? EventResult.interruptTrue() : EventResult.interruptFalse();
         }
 
         if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
-            if(state.target != null) TextManip.deleteChar(state);
+            TextManip.deleteChar(state);
             return EventResult.interruptTrue();
         }
 
@@ -34,26 +36,22 @@ public class KeyHandling {
         }
 
         if(keyEvent.isCut()) {
-            if(state.target != null) {
-                String hex = state.target.getValue().substring(state.startPos + 1, state.target.getCursorPosition());
-                Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(hex));
-                // Not a sign, but parseForSign is more inclusive to illegal values.
-                // These values can still be pasted in a sign, or in some cases used by the OS
-            }
+            String hex = state.target.getValue().substring(state.startPos + 1, state.target.getCursorPosition());
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(hex));
+            // Not a sign, but parseForSign is more inclusive to illegal values.
+            // These values can still be pasted in a sign, or in some cases used by the OS
             Compose.stopComposing(state);
             return EventResult.interruptTrue();
         }
 
         if(keyEvent.isCopy()) {
-            if(state.target != null) {
-                String hex = state.target.getValue().substring(state.startPos + 1, state.target.getCursorPosition());
-                Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(hex));
-            }
+            String hex = state.target.getValue().substring(state.startPos + 1, state.target.getCursorPosition());
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parseForSign(hex));
             return EventResult.interruptTrue();
         }
 
         if(keyEvent.isPaste()) {
-            if(state.target != null) HexHandling.commitHexValue(state);
+            HexHandling.commitHexValue(state);
             return EventResult.pass();
         }
 
@@ -66,8 +64,15 @@ public class KeyHandling {
     }
 
     public static EventResult handleSignKey(CompositionState state, KeyEvent keyEvent, Screen s) {
+        if(state.target == null) return EventResult.pass();
+
         if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
             Compose.stopSignComposing(state);
+            return EventResult.interruptTrue();
+        }
+
+        if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
+            HexHandling.commitHexValue(state);
             return EventResult.interruptTrue();
         }
 
