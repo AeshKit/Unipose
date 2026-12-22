@@ -3,26 +3,14 @@ package aesh.kai;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
 
-import static aesh.kai.Globals.reset;
-import static aesh.kai.Globals.startPos;
-import static aesh.kai.Globals.target;
-
 public class HexHandling {
-    public static void commitHexValue() {
-        if(target == null) {
-            reset();
-            return;
-        }
+    private static final String REPLACEMENT_CHARACTER = "�"; // U+FFFD
 
-        final String out = parseForEditBox(
-                target.getValue().substring(
-                        startPos + 1,
-                        target.getCursorPosition()
-                )
-        );
-        target.deleteCharsToPos(startPos);
-        target.insertText(out);
-        reset();
+    public static void commitHexValue(CompositionState state) {
+        final String out = parseForEditBox(state.hexCode());
+        state.target.deleteCharsToPos(state.startPos);
+        state.target.insertText(out);
+        state.reset();
     }
 
     public static String parseForEditBox(String hex) {
@@ -32,7 +20,7 @@ public class HexHandling {
             if(Character.isValidCodePoint(codepoint) && isValidHex(codepoint))
                 return new String(Character.toChars(codepoint));
         } catch(NumberFormatException _) {}
-        return "�"; // U+FFFD, or REPLACEMENT CHARACTER
+        return REPLACEMENT_CHARACTER;
     }
 
     public static String parseForSign(String hex) {
@@ -42,7 +30,7 @@ public class HexHandling {
             if(Character.isValidCodePoint(codepoint))
                 return new String(Character.toChars(codepoint));
         } catch(NumberFormatException _) {}
-        return "�"; // U+FFFD, or REPLACEMENT CHARACTER
+        return REPLACEMENT_CHARACTER;
     }
 
     public static boolean isValidHex(int c) {
