@@ -6,10 +6,21 @@ import net.minecraft.client.input.KeyEvent;
 public class HexHandling {
     private static final String REPLACEMENT_CHARACTER = "�"; // U+FFFD
 
-    public static void commitHexValue(CompositionState state) {
+    public static void commitUnicode(CompositionState state) {
         final String out = parseForEditBox(state.hexCode());
         state.target.deleteCharsToPos(state.startPos);
         state.target.insertText(out);
+        state.reset();
+    }
+
+    public static void commitSignUnicode(CompositionState state) {
+        final String out = parseForSign(state.signHexCode());
+        state.target.insertText(out);
+        state.reset();
+    }
+
+    public static void commitSignHexLiteral(CompositionState state) {
+        state.target.insertText(state.signHexSoFar);
         state.reset();
     }
 

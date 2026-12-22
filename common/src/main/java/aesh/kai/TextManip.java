@@ -9,4 +9,13 @@ public class TextManip {
 
         state.target.deleteCharsToPos(state.target.getCursorPosition() - 1);
     }
+
+    public static void deleteCharFromSignHex(CompositionState state) {
+        if(!(state.signHexSoFar.length() >= 2)) {
+            Compose.stopSignComposing(state);
+            return;
+        }
+
+        state.signHexSoFar = state.signHexSoFar.substring(0, state.signHexSoFar.length() - 1);
+    }
 }

@@ -41,21 +41,17 @@ public class Compose {
     }
 
     public static boolean startSignComposing(CompositionState state, Screen screen) {
+        // TODO: Remove print statements before release !!
+        System.out.println("start");
         final EditBox editBox = SignAccessor.getFocusedEditBox(screen);
 
         if(!(screen instanceof AbstractSignEditScreen signEditScreen) || editBox == null) return false;
+        System.out.println("Screen is instanceof AbstractSignEditScreen");
         state.target = editBox;
         state.sign = signEditScreen;
-        state.startPos = state.target.getCursorPosition() - 1;
-
-        if(!SignProps.canCharacterFit(state, screen, ".")) { // thin character. If this can't fit, what can ?
-            state.reset();
-            return false;
-        }
+        state.startPos = state.target.getCursorPosition();
 
         state.signHexSoFar = "u";
-
-        editBox.insertText(state.signHexSoFar);
 
         state.target.addFormatter((s, firstChar) -> {
             if(!state.isSignComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
@@ -72,6 +68,8 @@ public class Compose {
                     .append(Component.literal(textAfter))
                     .getVisualOrderText();
         });
+
+        System.out.println(state.signHexSoFar);
 
         return true;
     }
