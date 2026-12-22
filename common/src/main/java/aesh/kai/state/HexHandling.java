@@ -35,6 +35,7 @@ public class HexHandling {
     }
 
     public static String parseForSign(String hex) {
+        if(hex.equals("u")) return "u";
         try {
             final int codepoint = Integer.parseInt(hex, 16);
 

@@ -22,6 +22,7 @@ public class CompositionState {
     }
 
     public String signHexCode() {
+        if(signHexSoFar.equals("u")) return signHexSoFar;
         return signHexSoFar.substring(1);
     }
 
