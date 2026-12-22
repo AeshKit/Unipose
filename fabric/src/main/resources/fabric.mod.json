@@ -11,6 +11,9 @@
 		"homepage": "https://modrinth.com/unipose",
 		"sources": "https://github.com/AeshKit/Unipose"
 	},
+	"mixins": [
+		"unipose.mixins.json"
+	],
 	"license": "GPL-2.0",
 	"icon": "assets/unipose/icon.png",
 	"environment": "*",
