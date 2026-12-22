@@ -13,33 +13,33 @@ public class KeyHandling {
 
         if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
             Compose.stopComposing(state);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
             HexHandling.commitUnicode(state);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(HexHandling.isTrigger(keyEvent)) {
             HexHandling.commitUnicode(state);
-            return Compose.startComposing(state, s) ? EventResult.interruptTrue() : EventResult.interruptFalse();
+            return Compose.startComposing(state, s) ? EventResult.interruptFalse() : EventResult.pass();
         }
 
         if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
             TextManip.deleteChar(state);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(keyEvent.isRight()) {
             state.reset();
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(keyEvent.isCut()) {
             Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.hexCode()));
             Compose.stopComposing(state);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(keyEvent.isCopy()) {
@@ -48,7 +48,7 @@ public class KeyHandling {
             final EditBox target = state.target;
             HexHandling.commitUnicode(state);
             target.setHighlightPos(highlightPos);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(keyEvent.isPaste() || keyEvent.isSelectAll() || isNavigationKey(keyEvent)) {
@@ -64,33 +64,33 @@ public class KeyHandling {
 
         if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
             Compose.stopSignComposing(state);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
             HexHandling.commitSignUnicode(state);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(HexHandling.isTrigger(keyEvent)) {
             HexHandling.commitSignUnicode(state);
-            return Compose.startSignComposing(state, s) ? EventResult.interruptTrue() : EventResult.interruptFalse();
+            return Compose.startSignComposing(state, s) ? EventResult.interruptFalse() : EventResult.pass();
         }
 
         if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
             TextManip.deleteCharFromSignHex(state);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(keyEvent.isRight()) {
             HexHandling.commitSignHexLiteral(state);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(keyEvent.isCut()) {
             Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.signHexCode()));
             Compose.stopSignComposing(state);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(keyEvent.isCopy()) {
@@ -99,7 +99,7 @@ public class KeyHandling {
             final EditBox target = state.target;
             HexHandling.commitSignUnicode(state);
             target.setHighlightPos(highlightPos);
-            return EventResult.interruptTrue();
+            return EventResult.interruptFalse();
         }
 
         if(keyEvent.isPaste() || keyEvent.isSelectAll() || isNavigationKey(keyEvent)) {
@@ -107,7 +107,7 @@ public class KeyHandling {
             return EventResult.pass();
         }
 
-        return EventResult.interruptTrue();
+        return EventResult.interruptFalse();
     }
 
     private static boolean isNavigationKey(KeyEvent keyEvent) {
