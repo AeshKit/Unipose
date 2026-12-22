@@ -1,5 +1,6 @@
-package aesh.kai;
+package aesh.kai.state;
 
+import aesh.kai.SignAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
