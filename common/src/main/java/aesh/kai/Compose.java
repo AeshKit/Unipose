@@ -9,18 +9,18 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
 public class Compose {
-    public static boolean startComposing(CompositionState compositionState, Screen screen) {
+    public static boolean startComposing(CompositionState state, Screen screen) {
         if(!(screen.getFocused() instanceof EditBox editBox)) return false;
 
-        compositionState.target = editBox;
+        state.target = editBox;
         editBox.insertText("u");
-        compositionState.startPos = editBox.getCursorPosition() - 1;
+        state.startPos = editBox.getCursorPosition() - 1;
 
         editBox.addFormatter((s, firstChar) -> {
-            if(!compositionState.isComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
+            if(!state.isComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
 
-            final int start = Math.clamp(compositionState.startPos - firstChar, 0, s.length());
-            final int end = Math.clamp(compositionState.target.getCursorPosition() - firstChar, 0, s.length());
+            final int start = Math.clamp(state.startPos - firstChar, 0, s.length());
+            final int end = Math.clamp(state.target.getCursorPosition() - firstChar, 0, s.length());
 
             final String textBefore = s.substring(0, start);
             final String hexCode = s.substring(start, end);
@@ -35,14 +35,14 @@ public class Compose {
         return true;
     }
 
-    public static void stopComposing(CompositionState compositionState) {
-        if(compositionState.target != null) compositionState.target.deleteCharsToPos(compositionState.startPos);
-        compositionState.reset();
+    public static void stopComposing(CompositionState state) {
+        if(state.target != null) state.target.deleteCharsToPos(state.startPos);
+        state.reset();
     }
 
-    public static boolean startSignComposing(CompositionState compositionState, Screen screen) {
+    public static boolean startSignComposing(CompositionState state, Screen screen) {
         if(!(screen instanceof AbstractSignEditScreen signEditScreen) || !signEditScreen.isFocused()) return false;
-        compositionState.sign = signEditScreen;
+        state.sign = signEditScreen;
 
         // TODO: more sign stuffs ~
         return true;
