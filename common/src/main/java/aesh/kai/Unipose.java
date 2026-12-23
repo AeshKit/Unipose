@@ -14,12 +14,12 @@ import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 
 public class Unipose {
     public static final String MOD_ID = "unipose";
+    public static CompositionState state = new CompositionState();
 
     // 8 for parity, even though 0x10FFFF is the biggest value
     private static final int MAX_UNICODE_HEX_DIGITS = 8;
 
     public static void init() {
-        final CompositionState state = new CompositionState();
 
         TextOverlay.register(state);
 

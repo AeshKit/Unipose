@@ -17,8 +17,10 @@ import net.minecraft.util.FormattedCharSequence;
 public class Compose {
     public static boolean startComposing(CompositionState state, Screen screen) {
         final TextTarget target;
-        if(screen.getFocused() instanceof EditBox editBox) target = new EditBoxTarget(editBox);
-        else if(screen.getFocused() instanceof MultiLineEditBox multiLine) target = new MultiLineTarget(multiLine);
+        if(screen.getFocused() instanceof EditBox editBox)
+            target = new EditBoxTarget(editBox);
+        else if(screen.getFocused() instanceof MultiLineEditBox multiLine)
+            target = new MultiLineTarget(multiLine);
         else return false;
 
         target.insertText("u");
