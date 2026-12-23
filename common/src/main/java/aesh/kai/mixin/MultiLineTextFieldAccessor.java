@@ -7,4 +7,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(MultilineTextField.class)
 public interface MultiLineTextFieldAccessor {
     @Accessor("width") int getWidth();
+    @Accessor("selectCursor") void setSelectCursor(int toPos);
 }

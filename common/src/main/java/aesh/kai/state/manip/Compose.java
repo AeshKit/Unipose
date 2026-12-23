@@ -13,7 +13,33 @@ import net.minecraft.util.FormattedCharSequence;
 
 public class Compose {
     public static boolean startComposing(CompositionState state, Screen screen) {
-        // TODO
+        final TextTarget target;
+        if(screen.getFocused() instanceof EditBox editBox) target = new EditBoxTarget(editBox);
+        else if(screen.getFocused() instanceof MultiLineEditBox multiLine) target = new MultiLineTarget(multiLine);
+        else return false;
+
+        target.insertText("u");
+
+        state.target = target;
+        state.startPos = target.getCursorPosition() - 1;
+
+        if(target instanceof EditBoxTarget(EditBox box)) {
+            box.addFormatter((s, firstChar) -> {
+                if(!state.isComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
+
+                final int start = Math.clamp(state.startPos - firstChar, 0, s.length());
+                final int end = Math.clamp(state.target.getCursorPosition() - firstChar, 0, s.length());
+
+                final String textBefore = s.substring(0, start);
+                final String hexCode = s.substring(start, end);
+                final String textAfter = s.substring(end);
+
+                return Component.literal(textBefore)
+                        .append(Component.literal(hexCode).withStyle(ChatFormatting.UNDERLINE))
+                        .append(Component.literal(textAfter))
+                        .getVisualOrderText();
+            });
+        }
 
         return true;
     }
