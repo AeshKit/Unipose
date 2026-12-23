@@ -51,8 +51,8 @@ public class Unipose {
 
             if(state.isComposing()) {
                 state.target.insertText(Character.toString(Character.toLowerCase(c)));
-            } else if(state.signHexSoFar.length() < MAX_UNICODE_HEX_DIGITS + 1) { // state.isSignComposing == true
-                state.signHexSoFar += Character.toString(Character.toLowerCase(c));
+            } else if(state.buffer.length() < MAX_UNICODE_HEX_DIGITS + 1) { // state.isSignComposing == true
+                state.buffer += Character.toString(Character.toLowerCase(c));
             }
 
             return EventResult.interruptFalse();

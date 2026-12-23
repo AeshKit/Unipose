@@ -6,7 +6,7 @@ public class CompositionState {
     public TextTarget target = null;
     public AbstractSignEditScreen sign = null;
     public int startPos = -1;
-    public String signHexSoFar = "";
+    public String buffer = "";
 
     public boolean isComposing() {
         return target != null && !isSignComposing();
@@ -23,14 +23,14 @@ public class CompositionState {
     }
 
     public String signHexCode() {
-        if(signHexSoFar.equals("u") || signHexSoFar.isEmpty()) return "u";
-        return signHexSoFar.substring(1);
+        if(buffer.equals("u") || buffer.isEmpty()) return "u";
+        return buffer.substring(1);
     }
 
     public void reset() {
         target = null;
         sign = null;
         startPos = -1;
-        signHexSoFar = "";
+        buffer = "";
     }
 }
