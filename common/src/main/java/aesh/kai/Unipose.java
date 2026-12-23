@@ -1,10 +1,10 @@
 package aesh.kai;
 
 import aesh.kai.render.TextOverlay;
-import aesh.kai.state.Compose;
+import aesh.kai.state.manip.Compose;
 import aesh.kai.state.CompositionState;
-import aesh.kai.state.HexHandling;
-import aesh.kai.state.KeyHandling;
+import aesh.kai.state.manip.HexHandling;
+import aesh.kai.state.manip.KeyHandling;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import dev.architectury.event.events.client.ClientScreenInputEvent;

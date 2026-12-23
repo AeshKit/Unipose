@@ -2,7 +2,7 @@ package aesh.kai.render;
 
 import aesh.kai.mixin.EditBoxAccessor;
 import aesh.kai.state.CompositionState;
-import aesh.kai.state.HexHandling;
+import aesh.kai.state.manip.HexHandling;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
