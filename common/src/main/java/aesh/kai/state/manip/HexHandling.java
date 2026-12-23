@@ -21,7 +21,7 @@ public class HexHandling {
     }
 
     public static void commitSignHexLiteral(CompositionState state) {
-        state.target.insertText(state.signHexSoFar);
+        state.target.insertText(state.buffer);
         state.reset();
     }
 

@@ -84,7 +84,7 @@ public class Compose {
         state.target = new EditBoxTarget(editBox);
         state.startPos = state.target.getCursorPosition();
 
-        state.signHexSoFar = "u";
+        state.buffer = "u";
 
         editBox.addFormatter((s, firstChar) -> {
             if(!state.isSignComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);

@@ -48,7 +48,7 @@ public class TextOverlay {
             final int descent = font.lineHeight + 4;
             final int y = SIGN_TITLE_Y + descent;
 
-            final Component unicodeHex = Component.literal(state.signHexSoFar).withStyle(ChatFormatting.UNDERLINE);
+            final Component unicodeHex = Component.literal(state.buffer).withStyle(ChatFormatting.UNDERLINE);
             final Component preview = Component.literal(HexHandling.parse(state.signHexCode()) + " ").withStyle(ChatFormatting.ITALIC);
 
             graphics.text(font, unicodeHex, x, y, 0xFF_AAAAAA, true);

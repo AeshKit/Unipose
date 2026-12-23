@@ -13,11 +13,11 @@ public class TextManip {
     }
 
     public static void deleteCharFromSignHex(CompositionState state) {
-        if(!(state.signHexSoFar.length() >= 2)) {
+        if(!(state.buffer.length() >= 2)) {
             Compose.stopSignComposing(state);
             return;
         }
 
-        state.signHexSoFar = state.signHexSoFar.substring(0, state.signHexSoFar.length() - 1);
+        state.buffer = state.buffer.substring(0, state.buffer.length() - 1);
     }
 }
