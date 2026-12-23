@@ -6,7 +6,10 @@
   "mixins": [
     "EditBoxAccessor"
   ],
-  "client": [],
+  "client": [
+    "MultiLineEditBoxAccessor",
+    "MultiLineTextFieldAccessor"
+  ],
   "server": [],
   "injectors": {
     "defaultRequire": 1
