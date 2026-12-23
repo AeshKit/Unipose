@@ -89,13 +89,13 @@ public class KeyHandling {
         }
 
         if(keyEvent.isCut()) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.signHexCode()));
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.hexCode()));
             Compose.stopSignComposing(state);
             return EventResult.interruptFalse();
         }
 
         if(keyEvent.isCopy()) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.signHexCode()));
+            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.hexCode()));
             final int highlightPos = state.startPos;
             final TextTarget target = state.target;
             HexHandling.commitSignUnicode(state);

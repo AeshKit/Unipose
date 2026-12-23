@@ -15,7 +15,7 @@ public class HexHandling {
     }
 
     public static void commitSignUnicode(CompositionState state) {
-        final String out = parse(state.signHexCode());
+        final String out = parse(state.hexCode());
         state.target.insertText(out);
         state.reset();
     }
