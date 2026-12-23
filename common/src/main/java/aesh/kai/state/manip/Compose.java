@@ -15,10 +15,8 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
 public class Compose {
-    // Big changes coming soon™
-    // also all numbers are same width
-    private static final String WIDEST_HEX = "u679420";
     // Widest inputtable hex is technically u________, but only 6 digits are needed for all Unicode characters
+    private static final String WIDEST_HEX = "u679420";
     private static final String WIDEST_VANILLA_GLYPH = "Æ"; // uC6. 10px width
 
     public static boolean startComposing(CompositionState state, Screen screen) {
@@ -41,6 +39,7 @@ public class Compose {
 
         state.target = target;
         state.startPos = target.getCursorPosition();
+        state.buffer = inline ? "" : "u";
         target.insertText("u");
 
         if(target instanceof EditBoxTarget(EditBox editBox)) {
@@ -116,5 +115,10 @@ public class Compose {
         final boolean fits = target.getCursorPosition() == start + text.length();
         target.deleteCharsToPos(start);
         return fits;
+    }
+
+    public static void setPreview(CompositionState state) {
+        state.target.deleteCharsToPos(state.startPos);
+        state.target.insertText(HexHandling.parse(state.hexCode()));
     }
 }
