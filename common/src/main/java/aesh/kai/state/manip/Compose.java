@@ -42,29 +42,6 @@ public class Compose {
         state.buffer = inline ? "" : "u";
         target.insertText("u");
 
-        if(target instanceof EditBoxTarget(EditBox editBox)) {
-            editBox.addFormatter((s, firstChar) -> {
-                if(!state.isComposing()) return null;
-
-                final int start = Math.clamp(state.startPos - firstChar, 0, s.length());
-                final int end = Math.clamp(state.target.getCursorPosition() - firstChar, 0, s.length());
-
-                final String textBefore = s.substring(0, start);
-                final String hexCode = s.substring(start, end);
-                final String textAfter = s.substring(end);
-
-                final Component out = inline ?
-                        Component.literal(textBefore)
-                                .append(Component.literal(hexCode).withStyle(ChatFormatting.UNDERLINE))
-                                .append(Component.literal(textAfter)) :
-                        Component.literal(textBefore)
-                                .append(Component.literal(hexCode).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY))
-                                .append(Component.literal(textAfter));
-
-                return out.getVisualOrderText();
-            });
-        }
-
         return true;
     }
 
