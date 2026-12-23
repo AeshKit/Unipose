@@ -9,7 +9,9 @@ import dev.architectury.event.EventResult;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import dev.architectury.event.events.client.ClientScreenInputEvent;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 
 public class Unipose {
     public static final String MOD_ID = "unipose";
@@ -30,11 +32,13 @@ public class Unipose {
         ClientScreenInputEvent.KEY_PRESSED_PRE.register((_, screen, keyEvent) -> {
             if(state.isComposing()) return KeyHandling.handleEditBoxKey(state, keyEvent, screen);
             if(state.isSignComposing()) return KeyHandling.handleSignKey(state, keyEvent, screen);
-            if(!HexHandling.isTrigger(keyEvent) || !(screen.getFocused() instanceof EditBox)) return EventResult.pass();
+            if(state.isMultiLineComposing()) return KeyHandling.handleMultiLineEditBoxKey(state, keyEvent, screen);
+            if(!HexHandling.isTrigger(keyEvent) || !(screen.getFocused() instanceof EditBox || screen.getFocused() instanceof MultiLineEditBox)) return EventResult.pass();
 
-            final boolean started = (screen instanceof AbstractSignEditScreen) ?
-                    Compose.startSignComposing(state, screen) :
-                    Compose.startComposing(state, screen);
+            boolean started;
+            if(screen instanceof AbstractSignEditScreen) started = Compose.startSignComposing(state, screen);
+            else if(screen instanceof BookEditScreen) started = Compose.startMultiLineComposing(state, screen);
+            else started = Compose.startComposing(state, screen);
 
             return started ? EventResult.interruptFalse() : EventResult.pass();
         });

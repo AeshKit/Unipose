@@ -110,6 +110,13 @@ public class KeyHandling {
         return EventResult.interruptFalse();
     }
 
+    public static EventResult handleMultiLineEditBoxKey(CompositionState state, KeyEvent keyEvent, Screen screen) {
+
+
+
+        return EventResult.interruptFalse();
+    }
+
     private static boolean isNavigationKey(KeyEvent keyEvent) {
         return switch(keyEvent.key()) {
             case InputConstants.KEY_LEFT,
