@@ -1,10 +1,10 @@
 package aesh.kai.state.manip;
 
 import aesh.kai.state.CompositionState;
+import aesh.kai.state.TextTarget;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.architectury.event.EventResult;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 
@@ -46,7 +46,7 @@ public class KeyHandling {
         if(keyEvent.isCopy()) {
             Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.hexCode()));
             final int highlightPos = state.startPos;
-            final EditBox target = state.target;
+            final TextTarget target = state.target;
             HexHandling.commitUnicode(state);
             target.setHighlightPos(highlightPos);
             return EventResult.interruptFalse();
@@ -97,7 +97,7 @@ public class KeyHandling {
         if(keyEvent.isCopy()) {
             Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.signHexCode()));
             final int highlightPos = state.startPos;
-            final EditBox target = state.target;
+            final TextTarget target = state.target;
             HexHandling.commitSignUnicode(state);
             target.setHighlightPos(highlightPos);
             return EventResult.interruptFalse();
@@ -107,13 +107,6 @@ public class KeyHandling {
             HexHandling.commitSignUnicode(state);
             return EventResult.pass();
         }
-
-        return EventResult.interruptFalse();
-    }
-
-    public static EventResult handleMultiLineEditBoxKey(CompositionState state, KeyEvent keyEvent, Screen screen) {
-
-
 
         return EventResult.interruptFalse();
     }
