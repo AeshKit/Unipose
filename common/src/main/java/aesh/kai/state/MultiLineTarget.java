@@ -9,6 +9,7 @@ public record MultiLineTarget(MultiLineEditBox multiLineEditBox) implements Text
     private MultilineTextField field() { return ((MultiLineEditBoxAccessor) multiLineEditBox).getTextField(); }
     public String getValue() { return field().value(); }
     public int getCursorPosition() { return field().cursor(); }
+    public String getSelectedText() { return field().getSelectedText(); }
     public void insertText(String text) { field().insertText(text); }
     public void deleteCharsToPos(int pos) { field().deleteText(pos - field().cursor()); }
     public void setHighlightPos(int pos) { ((MultiLineTextFieldAccessor) field()).setSelectCursor(pos); }

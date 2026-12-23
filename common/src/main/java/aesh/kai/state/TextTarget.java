@@ -5,6 +5,7 @@ public interface TextTarget {
     String getValue();
     int getCursorPosition();
     void insertText(String text);
+    String getSelectedText();
     void deleteCharsToPos(int pos);
     void setHighlightPos(int pos);
 }

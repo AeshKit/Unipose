@@ -15,6 +15,12 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
 public class Compose {
+    // Big changes coming soon™
+    // also all numbers are same width
+    private static final String WIDEST_HEX = "u679420";
+    // Widest inputtable hex is technically u________, but only 6 digits are needed for all Unicode characters
+    private static final String WIDEST_VANILLA_GLYPH = "Æ"; // uC6. 10px width
+
     public static boolean startComposing(CompositionState state, Screen screen) {
         final TextTarget target;
         if(screen.getFocused() instanceof EditBox editBox)
@@ -23,14 +29,23 @@ public class Compose {
             target = new MultiLineTarget(multiLine);
         else return false;
 
-        target.insertText("u");
+        final String selected = target.getSelectedText();
+        target.insertText("");
+
+        final boolean inline = fits(target, WIDEST_HEX);
+
+        if(!inline && !fits(target, WIDEST_VANILLA_GLYPH)) {
+            target.insertText(selected);
+            return false;
+        }
 
         state.target = target;
-        state.startPos = target.getCursorPosition() - 1;
+        state.startPos = target.getCursorPosition();
+        target.insertText("u");
 
         if(target instanceof EditBoxTarget(EditBox editBox)) {
             editBox.addFormatter((s, firstChar) -> {
-                if(!state.isComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
+                if(!state.isComposing()) return null;
 
                 final int start = Math.clamp(state.startPos - firstChar, 0, s.length());
                 final int end = Math.clamp(state.target.getCursorPosition() - firstChar, 0, s.length());
@@ -39,10 +54,15 @@ public class Compose {
                 final String hexCode = s.substring(start, end);
                 final String textAfter = s.substring(end);
 
-                return Component.literal(textBefore)
-                        .append(Component.literal(hexCode).withStyle(ChatFormatting.UNDERLINE))
-                        .append(Component.literal(textAfter))
-                        .getVisualOrderText();
+                final Component out = inline ?
+                        Component.literal(textBefore)
+                                .append(Component.literal(hexCode).withStyle(ChatFormatting.UNDERLINE))
+                                .append(Component.literal(textAfter)) :
+                        Component.literal(textBefore)
+                                .append(Component.literal(hexCode).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY))
+                                .append(Component.literal(textAfter));
+
+                return out.getVisualOrderText();
             });
         }
 
@@ -88,5 +108,13 @@ public class Compose {
     public static void stopSignComposing(CompositionState state) {
         if(state.target != null) state.target.deleteCharsToPos(state.startPos);
         state.reset();
+    }
+
+    static boolean fits(TextTarget target, String text) {
+        final int start = target.getCursorPosition();
+        target.insertText(text);
+        final boolean fits = target.getCursorPosition() == start + text.length();
+        target.deleteCharsToPos(start);
+        return fits;
     }
 }
