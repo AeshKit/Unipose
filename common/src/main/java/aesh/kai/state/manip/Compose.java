@@ -1,6 +1,7 @@
-package aesh.kai.state;
+package aesh.kai.state.manip;
 
 import aesh.kai.SignAccessor;
+import aesh.kai.state.CompositionState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
@@ -12,29 +13,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 public class Compose {
     public static boolean startComposing(CompositionState state, Screen screen) {
-        {
-            if(!(screen.getFocused() instanceof EditBox editBox)) return false;
-            state.target = editBox;
-        }
-
-        state.startPos = state.target.getCursorPosition();
-        state.target.insertText("u");
-
-        state.target.addFormatter((s, firstChar) -> {
-            if(!state.isComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
-
-            final int start = Math.clamp(state.startPos - firstChar, 0, s.length());
-            final int end = Math.clamp(state.target.getCursorPosition() - firstChar, 0, s.length());
-
-            final String textBefore = s.substring(0, start);
-            final String hexCode = s.substring(start, end);
-            final String textAfter = s.substring(end);
-
-            return Component.literal(textBefore)
-                    .append(Component.literal(hexCode).withStyle(ChatFormatting.UNDERLINE))
-                    .append(Component.literal(textAfter))
-                    .getVisualOrderText();
-        });
+        // TODO
 
         return true;
     }

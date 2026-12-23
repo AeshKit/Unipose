@@ -1,5 +1,6 @@
-package aesh.kai.state;
+package aesh.kai.state.manip;
 
+import aesh.kai.state.CompositionState;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
 
