@@ -1,25 +1,20 @@
 package aesh.kai.state;
 
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 
 public class CompositionState {
-    public EditBox target = null;
-    public MultiLineEditBox multiLineTarget = null;
+    public TextTarget target = null;
     public AbstractSignEditScreen sign = null;
     public int startPos = -1;
-    public int startPosY = -1;
     public String signHexSoFar = "";
 
     public boolean isComposing() {
-        return target != null && !isSignComposing() && !isMultiLineComposing();
+        return target != null && !isSignComposing();
     }
 
     public boolean isSignComposing() {
         return sign != null;
     }
-    public boolean isMultiLineComposing() { return multiLineTarget != null; }
 
     public String hexCode() {
         final String hexValue = target.getValue().substring(startPos + 1, target.getCursorPosition());
@@ -35,9 +30,7 @@ public class CompositionState {
     public void reset() {
         target = null;
         sign = null;
-        multiLineTarget = null;
         startPos = -1;
-        startPosY = -1;
         signHexSoFar = "";
     }
 }

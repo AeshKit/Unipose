@@ -2,6 +2,9 @@ package aesh.kai.state.manip;
 
 import aesh.kai.SignAccessor;
 import aesh.kai.state.CompositionState;
+import aesh.kai.state.EditBoxTarget;
+import aesh.kai.state.MultiLineTarget;
+import aesh.kai.state.TextTarget;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
@@ -23,8 +26,8 @@ public class Compose {
         state.target = target;
         state.startPos = target.getCursorPosition() - 1;
 
-        if(target instanceof EditBoxTarget(EditBox box)) {
-            box.addFormatter((s, firstChar) -> {
+        if(target instanceof EditBoxTarget(EditBox editBox)) {
+            editBox.addFormatter((s, firstChar) -> {
                 if(!state.isComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
 
                 final int start = Math.clamp(state.startPos - firstChar, 0, s.length());
@@ -56,12 +59,12 @@ public class Compose {
             if(!(screen instanceof AbstractSignEditScreen signEditScreen) || editBox == null) return false;
             state.sign = signEditScreen;
         }
-        state.target = editBox;
+        state.target = new EditBoxTarget(editBox);
         state.startPos = state.target.getCursorPosition();
 
         state.signHexSoFar = "u";
 
-        state.target.addFormatter((s, firstChar) -> {
+        editBox.addFormatter((s, firstChar) -> {
             if(!state.isSignComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
 
             final int start = Math.clamp(state.startPos - firstChar, 0, s.length());
@@ -83,33 +86,5 @@ public class Compose {
     public static void stopSignComposing(CompositionState state) {
         if(state.target != null) state.target.deleteCharsToPos(state.startPos);
         state.reset();
-    }
-
-    public static boolean startMultiLineComposing(CompositionState state, Screen screen) {
-        {
-            if(!(screen.getFocused() instanceof MultiLineEditBox multiLineEditBox)) return false;
-            state.multiLineTarget = multiLineEditBox;
-        }
-        state.startPos = state.multiLineTarget.getX();
-        state.startPosY = state.multiLineTarget.getY();
-        state.multiLineTarget.setValue(state.multiLineTarget.getValue() + "u");
-
-//        state.multiLineTarget.?????((s, firstChar) -> {
-//            if(!state.isMultiLineComposing()) return FormattedCharSequence.forward(s, Style.EMPTY);
-//
-//            final int start = Math.clamp(state.startPos - firstChar, 0, s.length());
-//            final int end = Math.clamp(state.target.getCursorPosition() - firstChar, 0, s.length());
-//
-//            final String textBefore = s.substring(0, start);
-//            final String hexCode = s.substring(start, end);
-//            final String textAfter = s.substring(end);
-//
-//            return Component.literal(textBefore)
-//                    .append(Component.literal(hexCode).withStyle(ChatFormatting.UNDERLINE))
-//                    .append(Component.literal(textAfter))
-//                    .getVisualOrderText();
-//        });
-
-        return true;
     }
 }

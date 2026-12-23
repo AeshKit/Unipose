@@ -2,11 +2,13 @@ package aesh.kai.render;
 
 import aesh.kai.mixin.EditBoxAccessor;
 import aesh.kai.state.CompositionState;
+import aesh.kai.state.EditBoxTarget;
 import aesh.kai.state.manip.HexHandling;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.network.chat.Component;
 
@@ -21,15 +23,15 @@ public class TextOverlay {
 
     private static Renderable getEditBoxRenderable(final CompositionState state) {
         return graphics -> {
-            if(!state.isComposing()) return;
+            if(!state.isComposing() || !(state.target instanceof EditBoxTarget(EditBox editBox))) return;
             final Font font = Minecraft.getInstance().font;
 
-            final int displayPos = Math.min(((EditBoxAccessor) state.target).getDisplayPos(), state.startPos);
-            final int textX = ((EditBoxAccessor) state.target).getTextX();
+            final int displayPos = Math.min(((EditBoxAccessor) editBox).getDisplayPos(), state.startPos);
+            final int textX = ((EditBoxAccessor) editBox).getTextX();
             final int x = textX + font.width(state.target.getValue().substring(displayPos, state.startPos));
-            final int y = state.target.getY() - font.lineHeight - 6 < 0 ?
-                    state.target.getY() + 2 * font.lineHeight + 4 :
-                    state.target.getY() - font.lineHeight - 4;
+            final int y = editBox.getY() - font.lineHeight - 6 < 0 ?
+                    editBox.getY() + 2 * font.lineHeight + 4 :
+                    editBox.getY() - font.lineHeight - 4;
 
             final Component hex = Component.literal(HexHandling.parse(state.hexCode())).withStyle(ChatFormatting.ITALIC);
 
@@ -54,4 +56,3 @@ public class TextOverlay {
         };
     }
 }
-
