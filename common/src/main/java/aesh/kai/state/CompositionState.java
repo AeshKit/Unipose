@@ -17,14 +17,14 @@ public class CompositionState {
     }
 
     public String hexCode() {
-        final String hexValue = target.getValue().substring(startPos + 1, target.getCursorPosition());
-        if(hexValue.isEmpty()) return "u";
-        return hexValue;
+        final String hex = isBuffered() ?
+                buffer.substring(1) :
+                target.getValue().substring(startPos + 1, target.getCursorPosition());
+        return hex.isEmpty() ? "u" : hex;
     }
 
-    public String signHexCode() {
-        if(buffer.equals("u") || buffer.isEmpty()) return "u";
-        return buffer.substring(1);
+    public boolean isBuffered() {
+        return !buffer.isEmpty();
     }
 
     public void reset() {
