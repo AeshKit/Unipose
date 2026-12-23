@@ -45,14 +45,18 @@ public class Unipose {
 
             final int c = characterEvent.codepoint();
             final boolean isHexDigit = Character.digit(c, 16) != -1;
-            final int hexDigits = state.target.getCursorPosition() - state.startPos - 1;
+            final int hexDigits = state.buffer.isEmpty() ?
+                    state.target.getCursorPosition() - state.startPos - 1 :
+                    state.buffer.length() - 1;
 
             if(!isHexDigit || hexDigits >= MAX_UNICODE_HEX_DIGITS) return EventResult.interruptFalse();
 
-            if(state.isComposing()) {
-                state.target.insertText(Character.toString(Character.toLowerCase(c)));
-            } else if(state.buffer.length() < MAX_UNICODE_HEX_DIGITS + 1) { // state.isSignComposing == true
-                state.buffer += Character.toString(Character.toLowerCase(c));
+            final String digit = Character.toString(Character.toLowerCase(c));
+            if(state.buffer.isEmpty()) {
+                state.target.insertText(digit);
+            } else {
+                state.buffer += digit;
+                if(state.isBuffered()) Compose.setPreview(state);
             }
 
             return EventResult.interruptFalse();
