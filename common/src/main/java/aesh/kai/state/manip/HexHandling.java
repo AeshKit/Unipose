@@ -14,15 +14,21 @@ public class HexHandling {
         state.reset();
     }
 
-    public static void commitSignUnicode(CompositionState state) {
-        final String out = parse(state.hexCode());
-        state.target.insertText(out);
+    public static void commitHexLiteral(CompositionState state) {
+        if(!state.buffer.isEmpty()) {
+            state.target.deleteCharsToPos(state.startPos);
+            insertText(state);
+        }
         state.reset();
     }
 
-    public static void commitSignHexLiteral(CompositionState state) {
-        state.target.insertText(state.buffer);
-        state.reset();
+    // add each character iteratively. MultiLineEditBox rejects whole string if it is too long.
+    private static void insertText(CompositionState state) {
+        for(int i = 0; i < state.buffer.length(); i++) {
+            final int before = state.target.getCursorPosition();
+            state.target.insertText(state.buffer.substring(i, i + 1));
+            if(state.target.getCursorPosition() == before) break;
+        }
     }
 
     public static String parse(String hex) {

@@ -33,7 +33,7 @@ public class KeyHandling {
         }
 
         if(keyEvent.isRight()) {
-            state.reset();
+            HexHandling.commitUnicode(state);
             return EventResult.interruptFalse();
         }
 
@@ -53,7 +53,7 @@ public class KeyHandling {
         }
 
         if(keyEvent.isPaste() || keyEvent.isSelectAll() || isNavigationKey(keyEvent)) {
-            HexHandling.commitUnicode(state);
+            HexHandling.commitHexLiteral(state);
             return EventResult.pass();
         }
 
@@ -64,33 +64,33 @@ public class KeyHandling {
         if(state.target == null) return EventResult.pass();
 
         if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
-            Compose.stopSignComposing(state);
+            Compose.stopComposing(state);
             return EventResult.interruptFalse();
         }
 
         if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
-            HexHandling.commitSignUnicode(state);
+            HexHandling.commitUnicode(state);
             return EventResult.interruptFalse();
         }
 
         if(HexHandling.isTrigger(keyEvent)) {
-            HexHandling.commitSignUnicode(state);
+            HexHandling.commitUnicode(state);
             return Compose.startSignComposing(state, s) ? EventResult.interruptFalse() : EventResult.pass();
         }
 
         if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
-            TextManip.deleteCharFromSignHex(state);
+            TextManip.deleteChar(state);
             return EventResult.interruptFalse();
         }
 
         if(keyEvent.isRight()) {
-            HexHandling.commitSignHexLiteral(state);
+            HexHandling.commitHexLiteral(state);
             return EventResult.interruptFalse();
         }
 
         if(keyEvent.isCut()) {
             Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.hexCode()));
-            Compose.stopSignComposing(state);
+            Compose.stopComposing(state);
             return EventResult.interruptFalse();
         }
 
@@ -98,13 +98,13 @@ public class KeyHandling {
             Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.hexCode()));
             final int highlightPos = state.startPos;
             final TextTarget target = state.target;
-            HexHandling.commitSignUnicode(state);
+            HexHandling.commitUnicode(state);
             target.setHighlightPos(highlightPos);
             return EventResult.interruptFalse();
         }
 
         if(keyEvent.isPaste() || keyEvent.isSelectAll() || isNavigationKey(keyEvent)) {
-            HexHandling.commitSignUnicode(state);
+            HexHandling.commitHexLiteral(state);
             return EventResult.pass();
         }
 
