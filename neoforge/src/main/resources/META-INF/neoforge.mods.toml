@@ -11,7 +11,7 @@ authors = "KaidenKraft"
 description = '''
 iBus Unicode composition in Minecraft !
 '''
-#logoFile = ""
+iconFile = "assets/unipose/icon.png"
 
 [[dependencies.unipose]]
 modId = "neoforge"
