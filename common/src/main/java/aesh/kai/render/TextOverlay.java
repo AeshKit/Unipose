@@ -27,7 +27,9 @@ public class TextOverlay {
             final int displayPos = Math.min(((EditBoxAccessor) state.target).getDisplayPos(), state.startPos);
             final int textX = ((EditBoxAccessor) state.target).getTextX();
             final int x = textX + font.width(state.target.getValue().substring(displayPos, state.startPos));
-            final int y = state.target.getY() - font.lineHeight - 4;
+            final int y = state.target.getY() - font.lineHeight - 6 < 0 ?
+                    state.target.getY() + 2 * font.lineHeight + 4 :
+                    state.target.getY() - font.lineHeight - 4;
 
             final Component hex = Component.literal(HexHandling.parse(state.hexCode())).withStyle(ChatFormatting.ITALIC);
 
