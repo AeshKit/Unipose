@@ -42,12 +42,9 @@ public class Compose {
     }
 
     public static boolean startSignComposing(CompositionState state, Screen screen) {
-        // TODO: Remove print statements before release !!
-        System.out.println("start");
         final EditBox editBox = SignAccessor.getFocusedEditBox(screen);
 
         if(!(screen instanceof AbstractSignEditScreen signEditScreen) || editBox == null) return false;
-        System.out.println("Screen is instanceof AbstractSignEditScreen");
         state.target = editBox;
         state.sign = signEditScreen;
         state.startPos = state.target.getCursorPosition();
