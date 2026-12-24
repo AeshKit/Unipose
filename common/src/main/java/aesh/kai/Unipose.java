@@ -29,7 +29,8 @@ public class Unipose {
 
         ClientScreenInputEvent.KEY_PRESSED_PRE.register((_, screen, keyEvent) -> {
             if(state.isComposing()) return KeyHandling.handleEditBoxKey(state, keyEvent, screen);
-            if(!Composition.isTrigger(keyEvent) || !(screen.getFocused() instanceof EditBox || screen.getFocused() instanceof MultiLineEditBox)) return EventResult.pass();
+            if(!Composition.isTrigger(keyEvent) || !(screen.getFocused() instanceof EditBox || screen.getFocused() instanceof MultiLineEditBox))
+                return EventResult.pass();
 
             return Composition.startComposing(state, screen) ? EventResult.interruptFalse() : EventResult.pass();
         });

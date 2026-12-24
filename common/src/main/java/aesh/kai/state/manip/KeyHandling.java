@@ -52,8 +52,15 @@ public class KeyHandling {
             return EventResult.interruptFalse();
         }
 
-        if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
+        if(keyEvent.isConfirmation()) {
             Composition.commitUnicode(state);
+            return EventResult.interruptFalse();
+        }
+
+        if(keyEvent.key() == InputConstants.KEY_SPACE) {
+            final TextTarget target = state.target;
+            Composition.commitUnicode(state);
+            if(keyEvent.hasControlDown()) target.insertText(" ");
             return EventResult.interruptFalse();
         }
 
