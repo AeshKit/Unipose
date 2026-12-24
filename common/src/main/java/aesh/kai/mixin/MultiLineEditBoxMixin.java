@@ -38,7 +38,7 @@ public abstract class MultiLineEditBoxMixin {
             if(from < to) {
                 final int x = multiLineEditBox.getX() + UNDERLINE_Y_OFFSET + font.width(value.substring(begin, from));
                 final int y = multiLineEditBox.getY() + UNDERLINE_Y_OFFSET + (line[0] + 1) * font.lineHeight - 1;
-                graphics.fill(x, y, x + font.width(value.substring(from, to)), y + 1, 0xFF_000000);
+                graphics.fill(x, y, x + font.width(value.substring(from, to)), y + 1, ((MultiLineEditBoxAccessor)multiLineEditBox).getTextColor());
             }
             line[0]++;
         });
