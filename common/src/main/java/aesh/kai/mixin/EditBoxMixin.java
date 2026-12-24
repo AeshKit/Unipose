@@ -3,10 +3,7 @@ package aesh.kai.mixin;
 import aesh.kai.Unipose;
 import aesh.kai.state.CompositionState;
 import aesh.kai.state.EditBoxTarget;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EditBox.class)
 public abstract class EditBoxMixin {
-    @Inject(method = "applyFormat", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "applyFormat", at = @At("RETURN"), cancellable = true)
     private void compositionFormat(String text, int offset, CallbackInfoReturnable<FormattedCharSequence> cir) {
         final CompositionState state = Unipose.state;
         if(!(state.target instanceof EditBoxTarget(EditBox editBox)) || editBox != (Object)this) return;
@@ -25,13 +22,21 @@ public abstract class EditBoxMixin {
 
         if(start == end) return;
 
-        final MutableComponent hex = Component.literal(text.substring(start, end));
-        if(state.isBuffered()) hex.withStyle(ChatFormatting.ITALIC);
-        else hex.withStyle(ChatFormatting.UNDERLINE);
+        // Calling this inside of setReturnValue crashes your game :3
+        // [ miau ~ ]
+        final FormattedCharSequence original = cir.getReturnValue();
 
-        cir.setReturnValue(Component.literal(text.substring(0, start))
-                .append(hex)
-                .append(Component.literal(text.substring(end)))
-                .getVisualOrderText());
+        cir.setReturnValue(sink -> {
+            final int[] index = {0};
+            return original.accept((position, style, codePoint) -> {
+                final int i = index[0];
+                index[0] += Character.charCount(codePoint);
+
+                if(i >= start && i < end)
+                    style = state.isBuffered() ? style.withItalic(true) : style.withUnderlined(true);
+
+                return sink.accept(position, style, codePoint);
+            });
+        });
     }
 }
