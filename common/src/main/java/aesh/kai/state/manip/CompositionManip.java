@@ -19,9 +19,9 @@ public class CompositionManip {
 
     public static boolean startComposing(CompositionState state, Screen screen) {
         final TextTarget target;
-        if(screen.getFocused() instanceof EditBox editBox)
+        if(screen.getFocused() instanceof EditBox editBox && editBox.canConsumeInput())
             target = new EditBoxTarget(editBox);
-        else if(screen.getFocused() instanceof MultiLineEditBox multiLine)
+        else if(screen.getFocused() instanceof MultiLineEditBox multiLine && multiLine.capturesInput())
             target = new MultiLineTarget(multiLine);
         else return false;
 
