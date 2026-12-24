@@ -67,6 +67,7 @@ public class KeyHandling {
                  InputConstants.KEY_DOWN,
                  InputConstants.KEY_DELETE,
                  InputConstants.KEY_HOME,
+                 InputConstants.KEY_TAB,
                  InputConstants.KEY_END -> true;
             default -> false;
         };
