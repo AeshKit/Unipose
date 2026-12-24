@@ -50,12 +50,9 @@ public class Unipose {
             if(!state.isComposing()) return EventResult.pass();
 
             final int c = characterEvent.codepoint();
-            final boolean isHexDigit = Character.digit(c, 16) != -1;
-
-            if(!isHexDigit) return EventResult.interruptFalse();
-
             if(Character.digit(c, 16) != -1)
                 Composition.addDigit(state, Character.toString(Character.toLowerCase(c)));
+
             return EventResult.interruptFalse();
         });
 
