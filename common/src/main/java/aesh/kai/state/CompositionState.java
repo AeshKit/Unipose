@@ -9,15 +9,15 @@ public class CompositionState {
         return target != null;
     }
 
+    public boolean isBuffered() {
+        return !buffer.isEmpty();
+    }
+
     public String hexCode() {
         final String hex = isBuffered() ?
                 buffer.substring(1) :
                 target.getValue().substring(startPos + 1, target.getCursorPosition());
         return hex.isEmpty() ? "u" : hex;
-    }
-
-    public boolean isBuffered() {
-        return !buffer.isEmpty();
     }
 
     public void reset() {

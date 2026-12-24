@@ -9,5 +9,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface MultiLineTextFieldAccessor {
     @Accessor("width") int getWidth();
     @Accessor("selectCursor") void setSelectCursor(int toPos);
-    @Invoker("overflowsLineLimit") boolean aesh$overflowsLineLimit(String newValue);
+    @Invoker("overflowsLineLimit") boolean callOverflowsLineLimit(String newValue);
 }
