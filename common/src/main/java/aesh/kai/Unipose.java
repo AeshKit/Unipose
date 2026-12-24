@@ -62,7 +62,6 @@ public class Unipose {
         // Last parameter "boolean" in lambda isn't in the docs, but whatever just roll with it.
         ClientScreenInputEvent.MOUSE_CLICKED_PRE.register((_, _, _, _) -> {
             if(state.isComposing()) state.reset();
-
             return EventResult.pass();
         });
     }
