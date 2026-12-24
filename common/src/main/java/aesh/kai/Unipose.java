@@ -1,9 +1,8 @@
 package aesh.kai;
 
 import aesh.kai.render.TextOverlay;
-import aesh.kai.state.manip.Compose;
+import aesh.kai.state.manip.CompositionManip;
 import aesh.kai.state.CompositionState;
-import aesh.kai.state.manip.HexHandling;
 import aesh.kai.state.manip.KeyHandling;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.client.ClientGuiEvent;
@@ -29,9 +28,9 @@ public class Unipose {
 
         ClientScreenInputEvent.KEY_PRESSED_PRE.register((_, screen, keyEvent) -> {
             if(state.isComposing()) return KeyHandling.handleEditBoxKey(state, keyEvent, screen);
-            if(!HexHandling.isTrigger(keyEvent) || !(screen.getFocused() instanceof EditBox || screen.getFocused() instanceof MultiLineEditBox)) return EventResult.pass();
+            if(!CompositionManip.isTrigger(keyEvent) || !(screen.getFocused() instanceof EditBox || screen.getFocused() instanceof MultiLineEditBox)) return EventResult.pass();
 
-            return Compose.startComposing(state, screen) ? EventResult.interruptFalse() : EventResult.pass();
+            return CompositionManip.startComposing(state, screen) ? EventResult.interruptFalse() : EventResult.pass();
         });
 
         ClientScreenInputEvent.CHAR_TYPED_PRE.register((_, _, characterEvent) -> {
@@ -50,7 +49,7 @@ public class Unipose {
                 state.target.insertText(digit);
             } else {
                 state.buffer += digit;
-                if(state.isBuffered()) Compose.setPreview(state);
+                if(state.isBuffered()) CompositionManip.setPreview(state);
             }
 
             return EventResult.interruptFalse();
