@@ -4,6 +4,7 @@ import aesh.kai.render.TextOverlay;
 import aesh.kai.state.manip.CompositionManip;
 import aesh.kai.state.CompositionState;
 import aesh.kai.state.manip.KeyHandling;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import dev.architectury.event.events.client.ClientScreenInputEvent;
@@ -31,6 +32,13 @@ public class Unipose {
             if(!CompositionManip.isTrigger(keyEvent) || !(screen.getFocused() instanceof EditBox || screen.getFocused() instanceof MultiLineEditBox)) return EventResult.pass();
 
             return CompositionManip.startComposing(state, screen) ? EventResult.interruptFalse() : EventResult.pass();
+        });
+
+        ClientScreenInputEvent.KEY_RELEASED_PRE.register((_, _, keyEvent) -> {
+            if(keyEvent.key() != InputConstants.KEY_LCONTROL || !state.isComposing() || state.hexCode().equals("u"))
+                return EventResult.pass();
+            CompositionManip.commitUnicode(state);
+            return EventResult.interruptFalse();
         });
 
         ClientScreenInputEvent.CHAR_TYPED_PRE.register((_, _, characterEvent) -> {
