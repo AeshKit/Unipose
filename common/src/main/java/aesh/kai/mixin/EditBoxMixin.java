@@ -26,10 +26,8 @@ public abstract class EditBoxMixin {
         if(start == end) return;
 
         final MutableComponent hex = Component.literal(text.substring(start, end));
-        if(state.isBuffered()) {
-            hex.withStyle(ChatFormatting.ITALIC);
-            if(!state.isSignComposing) hex.withStyle(ChatFormatting.GRAY);
-        } else hex.withStyle(ChatFormatting.UNDERLINE);
+        if(state.isBuffered()) hex.withStyle(ChatFormatting.ITALIC);
+        else hex.withStyle(ChatFormatting.UNDERLINE);
 
         cir.setReturnValue(Component.literal(text.substring(0, start))
                 .append(hex)
