@@ -10,8 +10,6 @@ import net.minecraft.client.input.KeyEvent;
 
 public class KeyHandling {
     public static EventResult handleEditBoxKey(CompositionState state, KeyEvent keyEvent, Screen s) {
-        if(state.target == null) return EventResult.pass();
-
         if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
             Compose.stopComposing(state);
             return EventResult.interruptFalse();
