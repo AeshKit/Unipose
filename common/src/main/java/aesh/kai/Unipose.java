@@ -51,26 +51,16 @@ public class Unipose {
 
             final int c = characterEvent.codepoint();
             final boolean isHexDigit = Character.digit(c, 16) != -1;
-            final int hexDigits = state.buffer.isEmpty() ?
-                    state.target.getCursorPosition() - state.startPos - 1 :
-                    state.buffer.length() - 1;
 
-            if(!isHexDigit || hexDigits >= MAX_UNICODE_HEX_DIGITS) return EventResult.interruptFalse();
+            if(!isHexDigit) return EventResult.interruptFalse();
 
-            final String digit = Character.toString(Character.toLowerCase(c));
-            if(state.buffer.isEmpty()) {
-                state.target.insertText(digit);
-            } else {
-                state.buffer += digit;
-                if(state.isBuffered()) Composition.setPreview(state);
-            }
-
+            if(Character.digit(c, 16) != -1)
+                Composition.addDigit(state, Character.toString(Character.toLowerCase(c)));
             return EventResult.interruptFalse();
         });
 
         // Last parameter "boolean" in lambda isn't in the docs, but whatever just roll with it.
         ClientScreenInputEvent.MOUSE_CLICKED_PRE.register((_, _, _, _) -> {
-            // CHANGED: one path for everything. Whatever is visible in the box stays there.
             if(state.isComposing()) state.reset();
 
             return EventResult.pass();
