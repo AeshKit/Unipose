@@ -1,5 +1,6 @@
 package aesh.kai.state.manip;
 
+import aesh.kai.Unipose;
 import aesh.kai.state.CompositionState;
 import aesh.kai.state.EditBoxTarget;
 import aesh.kai.state.MultiLineTarget;
@@ -10,7 +11,7 @@ import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 
-public class CompositionManip {
+public class Composition {
     private static final String REPLACEMENT_CHARACTER = "�"; // U+FFFD
 
     // Widest inputtable hex is technically u________, but only 6 digits are needed for all Unicode characters
@@ -37,6 +38,7 @@ public class CompositionManip {
 
         state.target = target;
         state.startPos = target.getCursorPosition();
+        state.hasCtrlBeenDownTheWholeTime = true;
         state.buffer = inline ? "" : "u";
         target.insertText("u");
 
@@ -50,7 +52,7 @@ public class CompositionManip {
 
     public static void setPreview(CompositionState state) {
         state.target.deleteCharsToPos(state.startPos);
-        state.target.insertText(CompositionManip.parse(state.hexCode()));
+        state.target.insertText(Composition.parse(state.hexCode()));
     }
 
     public static void commitUnicode(CompositionState state) {
@@ -84,26 +86,33 @@ public class CompositionManip {
     public static void deleteChar(CompositionState state) {
         if(state.isBuffered()) {
             if(state.buffer.length() < 2) {
-                CompositionManip.stopComposing(state);
+                Composition.stopComposing(state);
                 return;
             }
 
             state.buffer = state.buffer.substring(0, state.buffer.length() - 1);
-            CompositionManip.setPreview(state);
+            Composition.setPreview(state);
             return;
         }
 
         if(state.target.getCursorPosition() == state.startPos + 1) {
-            CompositionManip.stopComposing(state);
+            Composition.stopComposing(state);
             return;
         }
 
         state.target.deleteCharsToPos(state.target.getCursorPosition() - 1);
     }
 
-    // Unsafe, since theoretically the check happens in Unipose.java
-    public static void addStringUnsafe(CompositionState state, String string) {
-        if(state.isBuffered()) state.buffer += string;
+    public static void addDigit(CompositionState state, String string) {
+        final int count = state.isBuffered() ?
+                state.buffer.length() - 1 :
+                state.target.getCursorPosition() - state.startPos - 1;
+        if(count >= Unipose.MAX_UNICODE_HEX_DIGITS) return;
+
+        if(state.isBuffered()) {
+            state.buffer += string;
+            setPreview(state);
+        }
         else state.target.insertText(string);
     }
 }
