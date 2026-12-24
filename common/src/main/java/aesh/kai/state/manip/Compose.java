@@ -24,9 +24,9 @@ public class Compose {
         final String selected = target.getSelectedText();
         target.insertText("");
 
-        final boolean inline = fits(target, WIDEST_HEX);
+        final boolean inline = target.fits(WIDEST_HEX);
 
-        if(!inline && !fits(target, WIDEST_VANILLA_GLYPH)) {
+        if(!inline && !target.fits(WIDEST_VANILLA_GLYPH)) {
             target.insertText(selected);
             return false;
         }
@@ -42,14 +42,6 @@ public class Compose {
     public static void stopComposing(CompositionState state) {
         if(state.target != null) state.target.deleteCharsToPos(state.startPos);
         state.reset();
-    }
-
-    static boolean fits(TextTarget target, String text) {
-        final int start = target.getCursorPosition();
-        target.insertText(text);
-        final boolean fits = target.getCursorPosition() == start + text.length();
-        target.deleteCharsToPos(start);
-        return fits;
     }
 
     public static void setPreview(CompositionState state) {

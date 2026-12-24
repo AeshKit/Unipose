@@ -13,4 +13,12 @@ public record MultiLineTarget(MultiLineEditBox multiLineEditBox) implements Text
     public void insertText(String text) { field().insertText(text); }
     public void deleteCharsToPos(int pos) { field().deleteText(pos - field().cursor()); }
     public void setHighlightPos(int pos) { ((MultiLineTextFieldAccessor) field()).setSelectCursor(pos); }
+
+    public boolean fits(String text) {
+        final MultilineTextField field = field();
+        if(text.length() > field.characterLimit() - field.value().length()) return false;
+
+        final String newValue = new StringBuilder(field.value()).insert(field.cursor(), text).toString();
+        return !((MultiLineTextFieldAccessor)field).callOverflowsLineLimit(newValue);
+    }
 }
