@@ -6,7 +6,7 @@ import aesh.kai.mixin.MultiLineTextFieldAccessor;
 import aesh.kai.state.CompositionState;
 import aesh.kai.state.EditBoxTarget;
 import aesh.kai.state.MultiLineTarget;
-import aesh.kai.state.manip.HexHandling;
+import aesh.kai.state.manip.CompositionManip;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -63,7 +63,7 @@ public class TextOverlay {
 
             final Component text = state.isBuffered() ?
                     Component.literal(state.buffer).withStyle(ChatFormatting.UNDERLINE) :
-                    Component.literal(HexHandling.parse(state.hexCode())).withStyle(ChatFormatting.ITALIC);
+                    Component.literal(CompositionManip.parse(state.hexCode())).withStyle(ChatFormatting.ITALIC);
 
             final int textColor = 0xFF_AAAAAA;
             final int backgroundColor = 0xBB_000000;

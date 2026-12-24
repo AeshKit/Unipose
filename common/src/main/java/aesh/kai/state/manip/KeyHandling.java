@@ -11,22 +11,22 @@ import net.minecraft.client.input.KeyEvent;
 public class KeyHandling {
     public static EventResult handleEditBoxKey(CompositionState state, KeyEvent keyEvent, Screen s) {
         if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
-            Compose.stopComposing(state);
+            CompositionManip.stopComposing(state);
             return EventResult.interruptFalse();
         }
 
         if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
-            HexHandling.commitUnicode(state);
+            CompositionManip.commitUnicode(state);
             return EventResult.interruptFalse();
         }
 
-        if(HexHandling.isTrigger(keyEvent)) {
-            HexHandling.commitUnicode(state);
-            return Compose.startComposing(state, s) ? EventResult.interruptFalse() : EventResult.pass();
+        if(CompositionManip.isTrigger(keyEvent)) {
+            CompositionManip.commitUnicode(state);
+            return CompositionManip.startComposing(state, s) ? EventResult.interruptFalse() : EventResult.pass();
         }
 
         if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
-            TextManip.deleteChar(state);
+            CompositionManip.deleteChar(state);
             return EventResult.interruptFalse();
         }
 
@@ -36,22 +36,22 @@ public class KeyHandling {
         }
 
         if(keyEvent.isCut()) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.hexCode()));
-            Compose.stopComposing(state);
+            Minecraft.getInstance().keyboardHandler.setClipboard(CompositionManip.parse(state.hexCode()));
+            CompositionManip.stopComposing(state);
             return EventResult.interruptFalse();
         }
 
         if(keyEvent.isCopy()) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(HexHandling.parse(state.hexCode()));
+            Minecraft.getInstance().keyboardHandler.setClipboard(CompositionManip.parse(state.hexCode()));
             final int highlightPos = state.startPos;
             final TextTarget target = state.target;
-            HexHandling.commitUnicode(state);
+            CompositionManip.commitUnicode(state);
             target.setHighlightPos(highlightPos);
             return EventResult.interruptFalse();
         }
 
         if(keyEvent.isPaste() || keyEvent.isSelectAll() || isNavigationKey(keyEvent)) {
-            HexHandling.commitUnicode(state);
+            CompositionManip.commitUnicode(state);
             return EventResult.pass();
         }
 
