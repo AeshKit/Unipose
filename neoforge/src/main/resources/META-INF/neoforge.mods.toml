@@ -23,7 +23,7 @@ side = "BOTH"
 [[dependencies.unipose]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.4.1,)"
+versionRange = "[26.4,26.4.x,)"
 ordering = "NONE"
 side = "BOTH"
 
