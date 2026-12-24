@@ -4,6 +4,7 @@ public class CompositionState {
     public TextTarget target = null;
     public int startPos = -1;
     public String buffer = "";
+    public boolean hasCtrlBeenDownTheWholeTime = false;
 
     public boolean isComposing() {
         if(target != null && isStale()) reset();
@@ -32,5 +33,6 @@ public class CompositionState {
         target = null;
         startPos = -1;
         buffer = "";
+        hasCtrlBeenDownTheWholeTime = false;
     }
 }

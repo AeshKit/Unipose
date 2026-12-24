@@ -4,29 +4,66 @@ import aesh.kai.state.CompositionState;
 import aesh.kai.state.TextTarget;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.architectury.event.EventResult;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 
 public class KeyHandling {
+    private static final Int2ObjectMap<String> HEX_KEYS = new Int2ObjectOpenHashMap<>(32);
+
+    static {
+        HEX_KEYS.defaultReturnValue("");
+
+        HEX_KEYS.put(InputConstants.KEY_0, "0");
+        HEX_KEYS.put(InputConstants.KEY_1, "1");
+        HEX_KEYS.put(InputConstants.KEY_2, "2");
+        HEX_KEYS.put(InputConstants.KEY_3, "3");
+        HEX_KEYS.put(InputConstants.KEY_4, "4");
+        HEX_KEYS.put(InputConstants.KEY_5, "5");
+        HEX_KEYS.put(InputConstants.KEY_6, "6");
+        HEX_KEYS.put(InputConstants.KEY_7, "7");
+        HEX_KEYS.put(InputConstants.KEY_8, "8");
+        HEX_KEYS.put(InputConstants.KEY_9, "9");
+        HEX_KEYS.put(InputConstants.KEY_NUMPAD0, "0");
+        HEX_KEYS.put(InputConstants.KEY_NUMPAD1, "1");
+        HEX_KEYS.put(InputConstants.KEY_NUMPAD2, "2");
+        HEX_KEYS.put(InputConstants.KEY_NUMPAD3, "3");
+        HEX_KEYS.put(InputConstants.KEY_NUMPAD4, "4");
+        HEX_KEYS.put(InputConstants.KEY_NUMPAD5, "5");
+        HEX_KEYS.put(InputConstants.KEY_NUMPAD6, "6");
+        HEX_KEYS.put(InputConstants.KEY_NUMPAD7, "7");
+        HEX_KEYS.put(InputConstants.KEY_NUMPAD8, "8");
+        HEX_KEYS.put(InputConstants.KEY_NUMPAD9, "9");
+
+        HEX_KEYS.put(InputConstants.KEY_A, "a");
+        HEX_KEYS.put(InputConstants.KEY_B, "b");
+        HEX_KEYS.put(InputConstants.KEY_C, "c");
+        HEX_KEYS.put(InputConstants.KEY_D, "d");
+        HEX_KEYS.put(InputConstants.KEY_E, "e");
+        HEX_KEYS.put(InputConstants.KEY_F, "f");
+    }
+
+
     public static EventResult handleEditBoxKey(CompositionState state, KeyEvent keyEvent, Screen s) {
         if(keyEvent.isEscape() || (keyEvent.hasControlDown() && keyEvent.key() == InputConstants.KEY_BACKSPACE)) {
-            CompositionManip.stopComposing(state);
+            Composition.stopComposing(state);
             return EventResult.interruptFalse();
         }
 
         if(keyEvent.isConfirmation() || keyEvent.key() == InputConstants.KEY_SPACE) {
-            CompositionManip.commitUnicode(state);
+            Composition.commitUnicode(state);
             return EventResult.interruptFalse();
         }
 
-        if(CompositionManip.isTrigger(keyEvent)) {
-            CompositionManip.commitUnicode(state);
-            return CompositionManip.startComposing(state, s) ? EventResult.interruptFalse() : EventResult.pass();
+        if(Composition.isTrigger(keyEvent)) {
+            Composition.commitUnicode(state);
+            return Composition.startComposing(state, s) ? EventResult.interruptFalse() : EventResult.pass();
         }
 
         if(keyEvent.key() == InputConstants.KEY_BACKSPACE) {
-            CompositionManip.deleteChar(state);
+            Composition.deleteChar(state);
             return EventResult.interruptFalse();
         }
 
@@ -35,30 +72,35 @@ public class KeyHandling {
             return EventResult.interruptFalse();
         }
 
-        if(keyEvent.isCut()) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(CompositionManip.parse(state.hexCode()));
-            CompositionManip.stopComposing(state);
-            return EventResult.interruptFalse();
-        }
-
-        if(keyEvent.isCopy()) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(CompositionManip.parse(state.hexCode()));
-            final int highlightPos = state.startPos;
-            final TextTarget target = state.target;
-            CompositionManip.commitUnicode(state);
-            target.setHighlightPos(highlightPos);
-            return EventResult.interruptFalse();
-        }
-
-        if(keyEvent.isPaste() || keyEvent.isSelectAll() || isNavigationKey(keyEvent.key())) {
-            CompositionManip.commitUnicode(state);
+        if(keyEvent.isPaste() || isNavigationKey(keyEvent.key())) {
+            Composition.commitUnicode(state);
             return EventResult.pass();
         }
 
-        if(keyEvent.hasControlDown()) {
-            final String string = getHexKey(keyEvent.key());
-            if(!string.isEmpty()) {
-                CompositionManip.addStringUnsafe(state, string);
+        if(keyEvent.isCut()) {
+            Minecraft.getInstance().keyboardHandler.setClipboard(Composition.parse(state.hexCode()));
+            Composition.stopComposing(state);
+            return EventResult.interruptFalse();
+        }
+
+        if(!state.hasCtrlBeenDownTheWholeTime) {
+            if(keyEvent.isCopy()) {
+                Minecraft.getInstance().keyboardHandler.setClipboard(Composition.parse(state.hexCode()));
+                final int highlightPos = state.startPos;
+                final TextTarget target = state.target;
+                Composition.commitUnicode(state);
+                target.setHighlightPos(highlightPos);
+                return EventResult.interruptFalse();
+            }
+
+            if(keyEvent.isSelectAll()) {
+                Composition.commitUnicode(state);
+                return EventResult.pass();
+            }
+        } else if(keyEvent.hasControlDown()) {
+            final String digit = HEX_KEYS.get(keyEvent.key());
+            if(!digit.isEmpty()) {
+                Composition.addDigit(state, digit);
                 return EventResult.interruptFalse();
             }
         }
@@ -78,28 +120,6 @@ public class KeyHandling {
                  InputConstants.KEY_HOME,
                  InputConstants.KEY_END -> true;
             default -> false;
-        };
-    }
-
-    private static String getHexKey(int keyEvent) {
-        return switch(keyEvent) {
-            case InputConstants.KEY_1 -> "1";
-            case InputConstants.KEY_2 -> "2";
-            case InputConstants.KEY_3 -> "3";
-            case InputConstants.KEY_4 -> "4";
-            case InputConstants.KEY_5 -> "5";
-            case InputConstants.KEY_6 -> "6";
-            case InputConstants.KEY_7 -> "7";
-            case InputConstants.KEY_8 -> "8";
-            case InputConstants.KEY_9 -> "9";
-            case InputConstants.KEY_0 -> "0";
-            case InputConstants.KEY_A -> "a";
-            case InputConstants.KEY_B -> "b";
-            case InputConstants.KEY_C -> "c";
-            case InputConstants.KEY_D -> "d";
-            case InputConstants.KEY_E -> "e";
-            case InputConstants.KEY_F -> "f";
-            default -> "";
         };
     }
 }

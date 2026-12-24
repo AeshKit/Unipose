@@ -1,7 +1,7 @@
 package aesh.kai;
 
 import aesh.kai.render.TextOverlay;
-import aesh.kai.state.manip.CompositionManip;
+import aesh.kai.state.manip.Composition;
 import aesh.kai.state.CompositionState;
 import aesh.kai.state.manip.KeyHandling;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -16,7 +16,7 @@ public class Unipose {
     public static CompositionState state = new CompositionState();
 
     // 8 for parity, even though 0x10FFFF is the biggest value
-    private static final int MAX_UNICODE_HEX_DIGITS = 8;
+    public static final int MAX_UNICODE_HEX_DIGITS = 8;
 
     public static void init() {
 
@@ -29,15 +29,20 @@ public class Unipose {
 
         ClientScreenInputEvent.KEY_PRESSED_PRE.register((_, screen, keyEvent) -> {
             if(state.isComposing()) return KeyHandling.handleEditBoxKey(state, keyEvent, screen);
-            if(!CompositionManip.isTrigger(keyEvent) || !(screen.getFocused() instanceof EditBox || screen.getFocused() instanceof MultiLineEditBox)) return EventResult.pass();
+            if(!Composition.isTrigger(keyEvent) || !(screen.getFocused() instanceof EditBox || screen.getFocused() instanceof MultiLineEditBox)) return EventResult.pass();
 
-            return CompositionManip.startComposing(state, screen) ? EventResult.interruptFalse() : EventResult.pass();
+            return Composition.startComposing(state, screen) ? EventResult.interruptFalse() : EventResult.pass();
         });
 
         ClientScreenInputEvent.KEY_RELEASED_PRE.register((_, _, keyEvent) -> {
-            if(keyEvent.key() != InputConstants.KEY_LCONTROL || !state.isComposing() || state.hexCode().equals("u"))
+            if(keyEvent.key() != InputConstants.KEY_LCONTROL || !state.isComposing())
                 return EventResult.pass();
-            CompositionManip.commitUnicode(state);
+            if(state.hexCode().equals("u")) {
+                state.hasCtrlBeenDownTheWholeTime = false;
+                return EventResult.pass();
+            }
+
+            Composition.commitUnicode(state);
             return EventResult.interruptFalse();
         });
 
@@ -57,7 +62,7 @@ public class Unipose {
                 state.target.insertText(digit);
             } else {
                 state.buffer += digit;
-                if(state.isBuffered()) CompositionManip.setPreview(state);
+                if(state.isBuffered()) Composition.setPreview(state);
             }
 
             return EventResult.interruptFalse();
