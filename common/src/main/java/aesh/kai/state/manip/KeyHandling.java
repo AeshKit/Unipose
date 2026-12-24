@@ -50,16 +50,24 @@ public class KeyHandling {
             return EventResult.interruptFalse();
         }
 
-        if(keyEvent.isPaste() || keyEvent.isSelectAll() || isNavigationKey(keyEvent)) {
+        if(keyEvent.isPaste() || keyEvent.isSelectAll() || isNavigationKey(keyEvent.key())) {
             CompositionManip.commitUnicode(state);
             return EventResult.pass();
+        }
+
+        if(keyEvent.hasControlDown()) {
+            final String string = getHexKey(keyEvent.key());
+            if(!string.isEmpty()) {
+                CompositionManip.addStringUnsafe(state, string);
+                return EventResult.interruptFalse();
+            }
         }
 
         return EventResult.pass();
     }
 
-    private static boolean isNavigationKey(KeyEvent keyEvent) {
-        return switch(keyEvent.key()) {
+    private static boolean isNavigationKey(int keyEvent) {
+        return switch(keyEvent) {
             case InputConstants.KEY_LEFT,
                  InputConstants.KEY_UP,
                  InputConstants.KEY_DOWN,
@@ -70,6 +78,28 @@ public class KeyHandling {
                  InputConstants.KEY_HOME,
                  InputConstants.KEY_END -> true;
             default -> false;
+        };
+    }
+
+    private static String getHexKey(int keyEvent) {
+        return switch(keyEvent) {
+            case InputConstants.KEY_1 -> "1";
+            case InputConstants.KEY_2 -> "2";
+            case InputConstants.KEY_3 -> "3";
+            case InputConstants.KEY_4 -> "4";
+            case InputConstants.KEY_5 -> "5";
+            case InputConstants.KEY_6 -> "6";
+            case InputConstants.KEY_7 -> "7";
+            case InputConstants.KEY_8 -> "8";
+            case InputConstants.KEY_9 -> "9";
+            case InputConstants.KEY_0 -> "0";
+            case InputConstants.KEY_A -> "a";
+            case InputConstants.KEY_B -> "b";
+            case InputConstants.KEY_C -> "c";
+            case InputConstants.KEY_D -> "d";
+            case InputConstants.KEY_E -> "e";
+            case InputConstants.KEY_F -> "f";
+            default -> "";
         };
     }
 }

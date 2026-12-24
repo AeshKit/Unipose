@@ -100,4 +100,10 @@ public class CompositionManip {
 
         state.target.deleteCharsToPos(state.target.getCursorPosition() - 1);
     }
+
+    // Unsafe, since theoretically the check happens in Unipose.java
+    public static void addStringUnsafe(CompositionState state, String string) {
+        if(state.isBuffered()) state.buffer += string;
+        else state.target.insertText(string);
+    }
 }
