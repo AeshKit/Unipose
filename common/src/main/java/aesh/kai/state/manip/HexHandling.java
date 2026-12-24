@@ -9,26 +9,9 @@ public class HexHandling {
 
     public static void commitUnicode(CompositionState state) {
         final String out = parse(state.hexCode());
-        state.target.deleteCharsToPos(state.startPos);
+        state.target.setHighlightPos(state.startPos);
         state.target.insertText(out);
         state.reset();
-    }
-
-    public static void commitHexLiteral(CompositionState state) {
-        if(!state.buffer.isEmpty()) {
-            state.target.deleteCharsToPos(state.startPos);
-            insertText(state);
-        }
-        state.reset();
-    }
-
-    // add each character iteratively. MultiLineEditBox rejects whole string if it is too long.
-    private static void insertText(CompositionState state) {
-        for(int i = 0; i < state.buffer.length(); i++) {
-            final int before = state.target.getCursorPosition();
-            state.target.insertText(state.buffer.substring(i, i + 1));
-            if(state.target.getCursorPosition() == before) break;
-        }
     }
 
     public static String parse(String hex) {
