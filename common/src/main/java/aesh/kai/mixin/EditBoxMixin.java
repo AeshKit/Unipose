@@ -18,8 +18,7 @@ public abstract class EditBoxMixin {
     @Inject(method = "applyFormat", at = @At("HEAD"), cancellable = true)
     private void compositionFormat(String text, int offset, CallbackInfoReturnable<FormattedCharSequence> cir) {
         final CompositionState state = Unipose.state;
-        System.out.println(state.target + "\nthis = " + this);
-        if(!(state.target instanceof EditBoxTarget)) return;
+        if(!(state.target instanceof EditBoxTarget(EditBox editBox)) || editBox != (Object)this) return;
 
         final int start = Math.clamp(state.startPos - offset, 0, text.length());
         final int end = Math.clamp(state.target.getCursorPosition() - offset, start, text.length());
