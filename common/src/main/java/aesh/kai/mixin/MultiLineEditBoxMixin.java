@@ -23,7 +23,8 @@ public abstract class MultiLineEditBoxMixin {
     @Inject(method = "extractContents", at = @At("TAIL"))
     private void underline(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         final CompositionState state = Unipose.state;
-        if(!(state.target instanceof MultiLineTarget(MultiLineEditBox multiLineEditBox)) || !state.isComposing()) return;
+        // No instance of 2 multilines in vanilla [ I think ], so the multiLineEditBox == this check is for mod compat
+        if(!(state.target instanceof MultiLineTarget(MultiLineEditBox multiLineEditBox)) || multiLineEditBox != (Object)this || !state.isComposing()) return;
 
         final Font font = Minecraft.getInstance().font;
         final String value = multiLineEditBox.getValue();
