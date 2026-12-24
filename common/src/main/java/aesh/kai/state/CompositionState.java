@@ -1,19 +1,13 @@
 package aesh.kai.state;
 
-import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
-
 public class CompositionState {
     public TextTarget target = null;
-    public AbstractSignEditScreen sign = null;
+    public boolean isSignComposing = false;
     public int startPos = -1;
     public String buffer = "";
 
     public boolean isComposing() {
-        return target != null && !isSignComposing();
-    }
-
-    public boolean isSignComposing() {
-        return sign != null;
+        return target != null;
     }
 
     public String hexCode() {
@@ -29,7 +23,7 @@ public class CompositionState {
 
     public void reset() {
         target = null;
-        sign = null;
+        isSignComposing = false;
         startPos = -1;
         buffer = "";
     }
