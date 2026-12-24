@@ -2,7 +2,6 @@ package aesh.kai.state;
 
 public class CompositionState {
     public TextTarget target = null;
-    public boolean isSignComposing = false;
     public int startPos = -1;
     public String buffer = "";
 
@@ -23,7 +22,6 @@ public class CompositionState {
 
     public void reset() {
         target = null;
-        isSignComposing = false;
         startPos = -1;
         buffer = "";
     }
