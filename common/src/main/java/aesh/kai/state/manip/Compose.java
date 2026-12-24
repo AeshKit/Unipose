@@ -7,7 +7,6 @@ import aesh.kai.state.TextTarget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 
 public class Compose {
     // Widest inputtable hex is technically u________, but only 6 digits are needed for all Unicode characters
@@ -21,8 +20,6 @@ public class Compose {
         else if(screen.getFocused() instanceof MultiLineEditBox multiLine)
             target = new MultiLineTarget(multiLine);
         else return false;
-
-        if(screen instanceof AbstractSignEditScreen) state.isSignComposing = true;
 
         final String selected = target.getSelectedText();
         target.insertText("");
