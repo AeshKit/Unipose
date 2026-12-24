@@ -6,11 +6,19 @@ public class CompositionState {
     public String buffer = "";
 
     public boolean isComposing() {
+        if(target != null && isStale()) reset();
         return target != null;
     }
 
     public boolean isBuffered() {
         return !buffer.isEmpty();
+    }
+
+    private boolean isStale() {
+        final String value = target.getValue();
+        final int cursor = target.getCursorPosition();
+        if(isBuffered()) return cursor < startPos || startPos > value.length();
+        return cursor <= startPos || value.charAt(startPos) != 'u';
     }
 
     public String hexCode() {
