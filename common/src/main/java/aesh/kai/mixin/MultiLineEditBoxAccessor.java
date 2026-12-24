@@ -7,6 +7,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(MultiLineEditBox.class)
 public interface MultiLineEditBoxAccessor {
-    @Accessor("textField")
-    MultilineTextField getTextField();
+    @Accessor("textField") MultilineTextField getTextField();
+    @Accessor("textColor") int getTextColor();
 }
