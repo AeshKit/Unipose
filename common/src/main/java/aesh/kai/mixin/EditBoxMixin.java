@@ -3,6 +3,7 @@ package aesh.kai.mixin;
 import aesh.kai.Unipose;
 import aesh.kai.state.CompositionState;
 import aesh.kai.state.EditBoxTarget;
+import aesh.kai.state.TextTarget;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -18,7 +19,8 @@ public abstract class EditBoxMixin {
     @Inject(method = "applyFormat", at = @At("HEAD"), cancellable = true)
     private void compositionFormat(String text, int offset, CallbackInfoReturnable<FormattedCharSequence> cir) {
         final CompositionState state = Unipose.state;
-        if(!(state.target instanceof EditBoxTarget)) return;
+//        if(!(state.target instanceof EditBoxTarget(EditBox editBox)) || editBox != (Object)this) return;
+        System.out.println(state.target + "\nthis = " + this);
 
         final int start = Math.clamp(state.startPos - offset, 0, text.length());
         final int end = Math.clamp(state.target.getCursorPosition() - offset, start, text.length());
