@@ -16,6 +16,13 @@ This works on any OS, not just Linux. This mod allows you to type any valid UTF 
 
 In a text box or sign GUI, press `ctrl + shift + u` to start composition. Type in your hex code and confirm with space or enter to type the corresponding Unicode character. Many of the same shortcuts and quirks of how this functions on Linux are present in this version for parity.
 
+<p align ="left">
+  <img
+  src="https://raw.githubusercontent.com/AeshKit/Unipose/gallery/demo1.gif"
+  width=300
+  alt="Live demonstration">
+</p>
+
 ## Installation
 
 You can install this mod directly in your favorite launcher through [Modrinth](https://modrinth.com/mod/unipose), or grab the latest jar from [releases](https://github.com/AeshKit/Unipose/releases), and put it into your /mods/ folder.
