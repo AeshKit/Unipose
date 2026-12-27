@@ -19,7 +19,7 @@ In a text box or sign GUI, press `ctrl + shift + u` to start composition. Type i
 <p align ="left">
   <img
   src="https://raw.githubusercontent.com/AeshKit/Unipose/gallery/demo1.gif"
-  width=300
+  width=700
   alt="Live demonstration">
 </p>
 
